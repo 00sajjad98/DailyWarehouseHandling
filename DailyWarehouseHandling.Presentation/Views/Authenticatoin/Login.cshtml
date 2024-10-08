@@ -1,0 +1,155 @@
+﻿@model DailyWarehouseHandling.Domain.ViewModels.LoginViewModel
+@{
+	ViewData["Title"] = "Login";
+	string returnUrl = (TempData["returnUrl"] == null) ? "" : TempData["returnUrl"] as string;
+	Layout = null;
+}
+
+
+<!DOCTYPE html>
+
+<html direction="rtl" dir="rtl" style="direction: rtl">
+<head>
+	<base href="../../../" />
+	<title>پنل ادمین مترونیک  </title>
+	<meta charset="utf-8" />
+	<meta name="description" content="The most advanced Bootstrap 5 Admin Theme with 40 unique prebuilt layouts on Themeforest trusted by 100,000 beginners and professionals. Multi-demo, حالت تیره, RTL support and complete React, Angular, Vue, Asp.Net Core, Rails, Spring, Blazor, Django, Express.js, Node.js, Flask, Symfony & Laravel versions. Grab your copy now and get life-time updates for free." />
+	<meta name="keywords" content="metronic, bootstrap, bootstrap 5, angular, VueJs, React, Asp.Net Core, Rails, Spring, Blazor, Django, Express.js, Node.js, Flask, Symfony & Laravel starter kits, admin themes, web design, figma, web development, free templates, free admin themes, bootstrap theme, bootstrap template, bootstrap dashboard, bootstrap dak mode, bootstrap button, bootstrap datepicker, bootstrap timepicker, fullcalendar, datatables, flaticon" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<meta property="og:locale" content="en_US" />
+	<meta property="og:type" content="article" />
+	<meta property="og:title" content="پنل ادمین مترونیک  " />
+	<meta property="og:url" content="https://keenthemes.com/metronic" />
+	<meta property="og:site_name" content="مترونیک by ساتراس وب" />
+	<link rel="canonical" href="http://authentication/layouts/overlay/sign-in.html" />
+	<link rel="shortcut icon" href="assets/media/logos/favicon.ico" />
+	<!--begin::Fonts(mandatory for all pages)-->
+	<link rel="stylesheet" href="https://fonts.googleapis.com/cssfamily=Inter:300,400,500,600,700" />
+	<!--end::Fonts-->
+	<!--begin::Global Stylesheets Bundle(mandatory for all pages)-->
+	<link href="~/assets/plugins/global/plugins.bundle.rtl.css" rel="stylesheet" type="text/css" />
+	<link href="~/assets/css/style.bundle.rtl.css" rel="stylesheet" type="text/css" />
+	<!--end::Global Stylesheets Bundle-->
+	<script>// Frame-busting to prevent site from being loaded within a frame without permission (click-jacking) if (window.top != window.self) { window.top.location.replace(window.self.location.href); }</script>
+</head>
+<!--end::Head-->
+<!--begin::Body-->
+<body id="kt_body" class="app-blank bgi-size-cover bgi-attachment-fixed bgi-position-center">
+	<!--begin::Theme mode setup on page load-->
+	<script>var defaultThemeحالت = "light"; var thememode; if ( document.documentElement ) { if ( document.documentElement.hasAttribute("data-bs-theme-mode")) { thememode = document.documentElement.getAttribute("data-bs-theme-mode"); } else { if ( localStorage.getitem("data-bs-theme") !== null ) { thememode = localStorage.getitem("data-bs-theme"); } else { thememode = defaultThemeحالت; } } if (thememode === "system") { thememode = window.matchMedia("(prefers-color-scheme: dark)").matches  "dark" : "light"; } document.documentElement.setAttribute("data-bs-theme", thememode); }</script>
+	<!--end::Theme mode setup on page load-->
+	<!--begin::Root-->
+	<div class="d-flex flex-column flex-root" id="kt_app_root">
+		<!--begin::Page bg image-->
+		<style>body { background-image: url('assets/media/auth/bg10.jpeg'); } [data-bs-theme="dark"] body { background-image: url('assets/media/auth/bg10-dark.jpeg'); }</style>
+		<!--end::Page bg image-->
+		<!--begin::احراز هویت - ورود -->
+		<div class="d-flex flex-column flex-lg-row flex-column-fluid">
+			<!--begin::کناری-->
+			<div class="d-flex flex-lg-row-fluid">
+				<!--begin::Content-->
+				<div class="d-flex flex-column flex-center pb-0 pb-lg-10 p-10 w-100">
+					<!--begin::Image-->
+					<img class="theme-light-show mx-auto mw-100 w-150px w-lg-300px mb-10 mb-lg-20" src="~/assets/media/auth/agency.png" alt="" />
+					<img class="theme-dark-show mx-auto mw-100 w-150px w-lg-300px mb-10 mb-lg-20" src="~/assets/media/auth/agency-dark.png" alt="" />
+					<!--end::Image-->
+					<!--begin::Title-->
+					<h1 class="text-gray-800 fs-2qx fw-bold text-center mb-7">سریع، کارآمد و دقیق</h1>
+					<!--end::Title-->
+					<!--begin::Text-->
+					<div class="text-gray-600 fs-base text-center fw-semibold">
+					ساخته شده با ❤️ در SBC
+					</div>
+					<!--end::Text-->
+				</div>
+				<!--end::Content-->
+			</div>
+			<!--begin::کناری-->
+			<!--begin::Body-->
+			<div class="d-flex flex-column-fluid flex-lg-row-auto justify-content-center justify-content-lg-end p-12 align-items-center">
+				<!--begin::Wrapper-->
+				<div class=" d-flex flex-column flex-center rounded-4 w-md-600px p-10 bg-body h-lg-75 ">
+					<!--begin::Content-->
+					<div class="d-flex flex-center flex-column align-items-stretch w-md-400px">
+						<!--begin::Wrapper-->
+						<div class="d-flex flex-center flex-column flex-column-fluid ">
+							<!--begin::form-->
+							<form class="form w-100" novalidate="novalidate" asp-action="Login" asp-controller="Authenticatoin">
+								<!--begin::Heading-->
+								<div class="text-center mb-11">
+									<!--begin::Title-->
+									<h1 class="text-gray-900 fw-bolder mb-3">ورود به سامانه</h1>
+									<!--end::Title-->
+									<!--begin::Subtitle-->
+									<!--end::Subtitle=-->
+								</div>
+								<!--begin::Heading-->
+						
+								<!--begin::separator-->
+								<div class="separator separator-content my-14">
+									<span class="w-125px text-gray-500 fw-semibold fs-7">با تلفن همراه</span>
+								</div>
+								<!--end::separator-->
+								<!--begin::Input group=-->
+								<div class="fv-row mb-8">
+									<!--begin::ایمیل-->
+									<input type="text" placeholder="شماره تلفن همراه" asp-for="PhoneNumber" autocomplete="off" class="form-control bg-transparent" />
+									<!--end::ایمیل-->
+								</div>
+								<!--end::Input group=-->
+								<div class="fv-row mb-3">
+									<!--begin::password-->
+									<input type="password" placeholder="کلمه عبور" asp-for="Password" autocomplete="off" class="form-control bg-transparent" />
+									<!--end::password-->
+								</div>
+								<!--end::Input group=-->
+					
+								<!--begin::ثبت button-->
+								<div class="d-inline-block mb-5 mt-10" style="float:left">
+									<button type="submit"  class="btn btn-primary">ورود به اپلیکیشن
+									</button>
+								</div>
+								<!--end::ثبت button-->
+							
+							</form>
+							<!--end::form-->
+						</div>
+						<!--end::Wrapper-->
+			
+					</div>
+					<!--end::Content-->
+				</div>
+				<!--end::Wrapper-->
+			</div>
+			<!--end::Body-->
+		</div>
+		<!--end::احراز هویت - ورود-->
+	</div>
+	<!--end::Root-->
+	<!--begin::Javascript-->
+	<script>var hostUrl = "assets/";</script>
+	<script src="~/assets/plugins/global/plugins.bundle.js"></script>
+	<script src="~/assets/js/scripts.bundle.js"></script>
+	<script src="~/assets/js/custom/authentication/sign-in/general.js"></script>
+	<link href="~/css/sweetalert2.min.css" />
+	<script src="~/js/sweetalert2.min.js"></script>
+
+	<style>
+		.swal2-success-circular-line-left, .swal2-success-circular-line-right, .swal2-success-fix {
+			display: none !important
+		}
+	</style>
+
+	<script>
+		var message = @((TempData["alert"] is not null) ? Html.Raw(TempData["alert"]) : null);
+		if (message != null) {
+			swal.fire({
+				text: message.text,
+				title: message.title,
+				icon: message.sweetAlertIcon.toString()
+			});
+		}
+	</script>
+</body>
+<!--end::Body-->
+</html>

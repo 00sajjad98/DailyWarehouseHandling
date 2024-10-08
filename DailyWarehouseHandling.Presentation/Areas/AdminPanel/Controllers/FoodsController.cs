@@ -10,11 +10,13 @@ using DailyWarehouseHandling.Infrastructure.DbContext;
 using DailyWarehouseHandling.Infrastructure.Infrastructures.Interface;
 using DailyWarehouseHandling.Services.ApplicationService.interfaces;
 using DailyWarehouseHandling.Services.Enums;
+using Microsoft.AspNetCore.Authorization;
 
 namespace DailyWarehouseHandling.Presentation.Areas.AdminPanel.Controllers
 {
 	[Area("AdminPanel")]
-	public class FoodsController : Controller
+    [Authorize]
+    public class FoodsController : Controller
 	{
 		private readonly IGenericRepository<Food> _context;
 		private readonly IAlertService _alertService;

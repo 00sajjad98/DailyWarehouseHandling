@@ -2,6 +2,7 @@
 using DailyWarehouseHandling.Infrastructure.DbContext;
 using DailyWarehouseHandling.Services.ApplicationService.interfaces;
 using DailyWarehouseHandling.Services.Enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -9,7 +10,8 @@ using Microsoft.EntityFrameworkCore;
 namespace DailyWarehouseHandling.Presentation.Areas.AdminPanel.Controllers
 {
 	[Area("AdminPanel")]
-	public class RolesController : Controller
+    [Authorize]
+    public class RolesController : Controller
 	{
 		private readonly RoleManager<IdentityRole> _roleManager;
 		private readonly IAlertService _alertService;

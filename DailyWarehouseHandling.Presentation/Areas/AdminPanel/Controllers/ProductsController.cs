@@ -3,13 +3,15 @@ using DailyWarehouseHandling.Infrastructure.Infrastructures.Interface;
 using DailyWarehouseHandling.Services.ApplicationService.Impelementation;
 using DailyWarehouseHandling.Services.ApplicationService.interfaces;
 using DailyWarehouseHandling.Services.Enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace DailyWarehouseHandling.Presentation.Areas.AdminPanel.Controllers
 {
 	[Area("AdminPanel")]
-	public class ProductsController : Controller
+    [Authorize]
+    public class ProductsController : Controller
 	{
 		private readonly IGenericRepository<Product> _context;
 		private readonly IAlertService _alertService;

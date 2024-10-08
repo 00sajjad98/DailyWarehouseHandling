@@ -5,11 +5,13 @@ using DailyWarehouseHandling.Infrastructure.Infrastructures.Interface;
 using DailyWarehouseHandling.Presentation.Models;
 using DailyWarehouseHandling.Services.ApplicationService.interfaces;
 using DailyWarehouseHandling.Services.DomainService.Sepidz.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 
 namespace DailyWarehouseHandling.Presentation.Controllers
 {
+    [Authorize]
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
@@ -45,7 +47,25 @@ namespace DailyWarehouseHandling.Presentation.Controllers
 
         public async Task<IActionResult> DailyWahouseHandling()
         {
-            return View(await _productGenericRepository.GetAllEntitiesByConditionAsync(e => e.IsForFood == true && e.IsHide == false && e.IsActive == true));
+            string value = ReadFile();
+            if (value == "True")
+            {
+                if (DateTime.Now.TimeOfDay > Convert.ToDateTime("16:00").TimeOfDay)
+                {
+                    TempData["DailyWarehouseHandling"] = await _dailyWarehouseHandlingProceGenericRepository.GetAllEntitiesByConditionAsync(e => e.IsHide == false && e.DateCreated.Date == DateTime.Now.Date);
+                    return View(await _productGenericRepository.GetAllEntitiesByConditionAsync(e => e.IsForFood == true && e.IsHide == false && e.IsActive == true));
+                }
+                else
+                {
+                    return View("WaitForDailyWahouseHandling");
+                }
+            }
+            else
+            {
+                TempData["DailyWarehouseHandling"] = await _dailyWarehouseHandlingProceGenericRepository.GetAllEntitiesByConditionAsync(e => e.IsHide == false && e.DateCreated.Date == DateTime.Now.Date);
+                return View(await _productGenericRepository.GetAllEntitiesByConditionAsync(e => e.IsForFood == true && e.IsHide == false && e.IsActive == true));
+            }
+
         }
 
         #endregion
@@ -62,9 +82,20 @@ namespace DailyWarehouseHandling.Presentation.Controllers
             return cards;
         }
 
+        private string ReadFile()
+        {
+            string path = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "ApplyRestrictions.txt");
+            string value = "";
+            using (StreamReader readtxt = new StreamReader(path))
+            {
+                value = readtxt.ReadLine();
+            }
+            return value;
+        }
+
         #endregion
 
-        #region Show modal for User
+        #region Show modal for User for Create
 
         public async Task<IActionResult> ShowModal(string productId)
         {
@@ -173,5 +204,143 @@ namespace DailyWarehouseHandling.Presentation.Controllers
         }
         #endregion
 
+        #region Show modal for User for Edit
+
+        public async Task<IActionResult> ShowModalForEdit(string productId)
+        {
+            #region Get Data from sepidz
+
+            List<SepidzCard> cards = await GetDataFromSepidz();
+
+            #endregion
+
+            var AllConsumtionForThisProduct = await _consumtionGenericRepository.GetAllEntitiesByConditionAsync(e => e.ProductId == productId, orderby: f => f.OrderBy(e => e.DateCreated), includes: f => f.Food);
+            Product product = await _productGenericRepository.GetEntityByIdAsync(productId);
+            cards = cards.Where(e => AllConsumtionForThisProduct.Any(f => f.Food.SepidzId == e.Code)).ToList();
+            List<ShowSalesFoodsForModalInDailyWarehouseHandlingViewModel> viewmodel = new List<ShowSalesFoodsForModalInDailyWarehouseHandlingViewModel>();
+            foreach (var card in cards.GroupBy(e => e.Code).ToList())
+            {
+                viewmodel.Add(new ShowSalesFoodsForModalInDailyWarehouseHandlingViewModel
+                {
+                    ProductId = productId,
+                    AmountSale = card.Sum(e => e.Ted),
+                    Foodname = card.First().Name,
+                    SepidzCode = card.First().Code,
+                    ProductName = product.ProductName,
+                    ProductDescription = product.Description,
+                    ImageName = product.ImageName
+                });
+            }
+            DailyWarehouseHandlingProce dailyWarehouseHandlingProce = await _dailyWarehouseHandlingProceGenericRepository.GetEntityByConditionAsync(e => e.ProductId == productId && e.DateCreated.Date == DateTime.Now.Date);
+            TempData["DailyWarehouseHandlingDetailProces"] = await _dailyWahouseHandlingProcesDetailGenericRepository.GetEntityByConditionAsync(e => e.DailyWarehouseHandlingProcesId == dailyWarehouseHandlingProce.Id);
+
+            return PartialView(viewmodel);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CalculateDailyWarehouseHandlingForEdit(DataFromModalForDailyWarehouseHandlingViewModel viewModel)
+        {
+
+            #region Get Data from sepidz
+
+            List<SepidzCard> cards = await GetDataFromSepidz();
+
+            #endregion
+
+            #region Get consumtions for this Product
+
+            var AllConsumtions = await _consumtionGenericRepository.GetAllEntitiesByConditionAsync(e => e.ProductId == viewModel.ProductId, includes: e => e.Food);
+            cards = cards.Where(e => AllConsumtions.Any(f => f.Food.SepidzId == e.Code)).ToList();
+            AllConsumtions = AllConsumtions.Where(e => cards.Any(f => f.Code == e.Food.SepidzId)).ToList();
+
+            #endregion
+
+            #region calculate
+
+            Consumtion consumtion = new Consumtion();
+            List<Consumtion> consumtions = new List<Consumtion>();
+
+            foreach (var item in cards)
+            {
+                consumtion = AllConsumtions.Single(e => e.Food.SepidzId == item.Code);
+                consumtions.Add(new Consumtion
+                {
+                    Amount = consumtion.Amount * item.Ted,
+                });
+            }
+
+            float AmountAllConsumtions = consumtions.Sum(e => e.Amount);
+
+            #endregion
+
+            #region Update Data DB
+
+            DailyWarehouseHandlingProce dailyWarehouseHandlingProces = await _dailyWarehouseHandlingProceGenericRepository.GetEntityByConditionAsync(e => e.IsHide == false && e.DateCreated.Date == DateTime.Now.Date && e.ProductId == viewModel.ProductId);
+            DailyWarehouseHandlingProcesDetail details = await _dailyWahouseHandlingProcesDetailGenericRepository.GetEntityByConditionAsync(e => e.DailyWarehouseHandlingProcesId == dailyWarehouseHandlingProces.Id);
+
+            #region DailyWarehouseHandlingProcesDetail
+
+            details.Id = details.Id;
+            details.DateCreated = details.DateCreated;
+            details.DateModified = DateTime.Now;
+            details.FirstPeriod = viewModel.FirstPeriod;
+            details.EndPeroid = viewModel.EndPeriod;
+            details.InputAmount = viewModel.AmountInput;
+            details.TotalSepidzSale = AmountAllConsumtions;
+            details.TotalZoodPazSale = viewModel.AnonymousSale;
+            details.DailyWarehouseHandlingProcesId = dailyWarehouseHandlingProces.Id;
+            details.IsHide = false;
+
+            #endregion
+
+            #region DailyWarehouseHandlingProce
+
+            dailyWarehouseHandlingProces.Id = dailyWarehouseHandlingProces.Id;
+            dailyWarehouseHandlingProces.DateCreated = dailyWarehouseHandlingProces.DateCreated;
+            dailyWarehouseHandlingProces.DateModified = DateTime.Now;
+            dailyWarehouseHandlingProces.ProductId = viewModel.ProductId;
+            dailyWarehouseHandlingProces.IsHide = false;
+            dailyWarehouseHandlingProces.PersianDate = _dateTimeConverterService.ConvertEnglishDateToPersianDate(DateTime.Now.Date);
+            dailyWarehouseHandlingProces.AmountOfDifference = (details.TotalSepidzSale + details.TotalZoodPazSale) - (details.InputAmount + details.FirstPeriod) + (details.EndPeroid);
+
+            #endregion
+
+            _dailyWahouseHandlingProcesDetailGenericRepository.UpdateEntity(details);
+            _dailyWarehouseHandlingProceGenericRepository.UpdateEntity(dailyWarehouseHandlingProces);
+            await _dailyWarehouseHandlingProceGenericRepository.SaveChangeAsync();
+
+            #endregion
+            TempData["Alert"] = _alertService.ShowAlert(Services.Enums.SweetAlertIcon.success, "پیغام موفقیت آمیز", "اطلاعات با موفقیت ذخیره شدند");
+            return RedirectToAction(nameof(DailyWahouseHandling));
+
+        }
+
+        #endregion
+
+        #region ApplyRestrictions
+
+        public async Task<IActionResult> ApplyRestrictions()
+        {
+
+            string path = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "ApplyRestrictions.txt");
+            string value = ReadFile();
+            if (value == "True")
+            {
+                using (StreamWriter writetext = new StreamWriter(path))
+                {
+                    writetext.WriteLine("False");
+                }
+            }
+            else
+            {
+                using (StreamWriter writetext = new StreamWriter(path))
+                {
+                    writetext.WriteLine("True");
+                }
+            }
+            return RedirectToAction(nameof(DailyWahouseHandling));
+        }
+
+        #endregion
     }
 }

@@ -35,7 +35,12 @@ builder.Services.AddScoped<IImageUploadService, ImageUploadService>();
 builder.Services.AddScoped<IConsumtionService,ConsumtionService>();
 builder.Services.AddScoped<ISepidzHandlerService, SepidzHandlerService>();
 builder.Services.AddScoped<IDateTimeConverterService, DateTimeconverterService>();
-
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Cookie.HttpOnly = false;
+    options.LoginPath = "/Login";
+    options.LogoutPath = "/SignOut";
+});
 
 var app = builder.Build();
 

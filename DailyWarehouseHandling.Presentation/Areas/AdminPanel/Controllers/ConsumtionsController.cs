@@ -11,11 +11,13 @@ using DailyWarehouseHandling.Infrastructure.Infrastructures.Interface;
 using DailyWarehouseHandling.Services.ApplicationService.interfaces;
 using DailyWarehouseHandling.Services.DomainService.Consumtions.Interface;
 using DailyWarehouseHandling.Services.Enums;
+using Microsoft.AspNetCore.Authorization;
 
 namespace DailyWarehouseHandling.Presentation.Areas.AdminPanel.Controllers
 {
 	[Area("AdminPanel")]
-	public class ConsumtionsController : Controller
+    [Authorize]
+    public class ConsumtionsController : Controller
 	{
 		private readonly IGenericRepository<Consumtion> _context;
 		private readonly IConsumtionService _consumtionService;
