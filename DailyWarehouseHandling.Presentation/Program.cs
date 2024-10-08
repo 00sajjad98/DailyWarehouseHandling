@@ -34,7 +34,7 @@ builder.Services.AddScoped<IAlertService, AlertService>();
 builder.Services.AddScoped<IImageUploadService, ImageUploadService>();
 builder.Services.AddScoped<IConsumtionService,ConsumtionService>();
 builder.Services.AddScoped<ISepidzHandlerService, SepidzHandlerService>();
-
+builder.Services.AddScoped<IDateTimeConverterService, DateTimeconverterService>();
 
 
 var app = builder.Build();

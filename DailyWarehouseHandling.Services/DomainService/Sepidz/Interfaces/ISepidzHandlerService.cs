@@ -7,6 +7,6 @@ namespace DailyWarehouseHandling.Services.DomainService.Sepidz.Interfaces
         Task<List<SepidzFood>> GetSepidzFoodsAsync();
         Task<List<SepidzOrder>> GetSepidzOrders(string query);
         Task<List<SepidzCard>> GetSepidzCards(long Num);
-        Task<List<SepidzCard>> GetSepidzCards(long FromNum,long ToNum);
+        List<SepidzCard> GetSepidzCards(long FromNum,long ToNum);
     }
 }

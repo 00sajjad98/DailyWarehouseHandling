@@ -1,6 +1,10 @@
-using DailyWarehouseHandling.Domain.Models;
+﻿using DailyWarehouseHandling.Domain.Models;
+using DailyWarehouseHandling.Domain.Models.Sepidz;
+using DailyWarehouseHandling.Domain.ViewModels;
 using DailyWarehouseHandling.Infrastructure.Infrastructures.Interface;
 using DailyWarehouseHandling.Presentation.Models;
+using DailyWarehouseHandling.Services.ApplicationService.interfaces;
+using DailyWarehouseHandling.Services.DomainService.Sepidz.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 
@@ -14,8 +18,11 @@ namespace DailyWarehouseHandling.Presentation.Controllers
         private readonly IGenericRepository<Food> _foodGenericRepository;
         private readonly IGenericRepository<DailyWarehouseHandlingProce> _dailyWarehouseHandlingProceGenericRepository;
         private readonly IGenericRepository<DailyWarehouseHandlingProcesDetail> _dailyWahouseHandlingProcesDetailGenericRepository;
+        private readonly ISepidzHandlerService _sepidzHandlerService;
+        private readonly IDateTimeConverterService _dateTimeConverterService;
+        private readonly IAlertService _alertService;
 
-        public HomeController(ILogger<HomeController> logger,IGenericRepository<Product> productGenericRepository, IGenericRepository<Consumtion> consumtionGenericRepository, IGenericRepository<Food> foodGenericRepository, IGenericRepository<DailyWarehouseHandlingProce> dailyWarehouseHandlingProceGenericRepository, IGenericRepository<DailyWarehouseHandlingProcesDetail> dailyWahouseHandlingProcesDetailGenericRepository)
+        public HomeController(ILogger<HomeController> logger, IGenericRepository<Product> productGenericRepository, IGenericRepository<Consumtion> consumtionGenericRepository, IGenericRepository<Food> foodGenericRepository, IGenericRepository<DailyWarehouseHandlingProce> dailyWarehouseHandlingProceGenericRepository, IGenericRepository<DailyWarehouseHandlingProcesDetail> dailyWahouseHandlingProcesDetailGenericRepository, ISepidzHandlerService sepidzHandlerService, IDateTimeConverterService dateTimeConverterService, IAlertService alertService)
         {
             _logger = logger;
             _productGenericRepository = productGenericRepository;
@@ -23,6 +30,9 @@ namespace DailyWarehouseHandling.Presentation.Controllers
             _foodGenericRepository = foodGenericRepository;
             _dailyWarehouseHandlingProceGenericRepository = dailyWarehouseHandlingProceGenericRepository;
             _dailyWahouseHandlingProcesDetailGenericRepository = dailyWahouseHandlingProcesDetailGenericRepository;
+            _sepidzHandlerService = sepidzHandlerService;
+            _dateTimeConverterService = dateTimeConverterService;
+            _alertService = alertService;
         }
 
         #region IndexPage
@@ -40,15 +50,128 @@ namespace DailyWarehouseHandling.Presentation.Controllers
 
         #endregion
 
+        #region Utilities
+
+        private async Task<List<SepidzCard>> GetDataFromSepidz()
+        {
+            var persianDate = _dateTimeConverterService.ConvertEnglishDateToPersianDate(DateTime.Now.Date);
+            var splited = persianDate.Split("/");
+            List<SepidzOrder> orders = new List<SepidzOrder>();
+            orders.AddRange(await _sepidzHandlerService.GetSepidzOrders($"where (TarYY>={splited[0]} and TarYY<={splited[0]}) and (TarMM>={splited[1]} and TarMM<={splited[1]})and (TarDD>={splited[2]} and TarDD<={splited[2]})"));
+            List<SepidzCard> cards = _sepidzHandlerService.GetSepidzCards(orders.Min(c => c.Num), orders.Max(c => c.Num));
+            return cards;
+        }
+
+        #endregion
+
         #region Show modal for User
 
         public async Task<IActionResult> ShowModal(string productId)
         {
-           var AllConsumtionForThisProduct = await _consumtionGenericRepository.GetAllEntitiesByConditionAsync(e=>e.ProductId== productId);
-            return null;
+            #region Get Data from sepidz
+
+            List<SepidzCard> cards = await GetDataFromSepidz();
+
+            #endregion
+
+            var AllConsumtionForThisProduct = await _consumtionGenericRepository.GetAllEntitiesByConditionAsync(e => e.ProductId == productId, orderby: f => f.OrderBy(e => e.DateCreated), includes: f => f.Food);
+            Product product = await _productGenericRepository.GetEntityByIdAsync(productId);
+            cards = cards.Where(e => AllConsumtionForThisProduct.Any(f => f.Food.SepidzId == e.Code)).ToList();
+            List<ShowSalesFoodsForModalInDailyWarehouseHandlingViewModel> viewmodel = new List<ShowSalesFoodsForModalInDailyWarehouseHandlingViewModel>();
+            foreach (var card in cards.GroupBy(e => e.Code).ToList())
+            {
+                viewmodel.Add(new ShowSalesFoodsForModalInDailyWarehouseHandlingViewModel
+                {
+                    ProductId = productId,
+                    AmountSale = card.Sum(e => e.Ted),
+                    Foodname = card.First().Name,
+                    SepidzCode = card.First().Code,
+                    ProductName = product.ProductName,
+                    ProductDescription = product.Description,
+                    ImageName = product.ImageName
+                });
+            }
+
+            return PartialView(viewmodel);
         }
 
+        [HttpPost]
+        public async Task<IActionResult> CalculateDailyWarehouseHandling(DataFromModalForDailyWarehouseHandlingViewModel viewModel)
+        {
 
+            #region Get Data from sepidz
+
+            List<SepidzCard> cards = await GetDataFromSepidz();
+
+            #endregion
+
+            #region Get consumtions for this Product
+
+            var AllConsumtions = await _consumtionGenericRepository.GetAllEntitiesByConditionAsync(e => e.ProductId == viewModel.ProductId, includes: e => e.Food);
+            cards = cards.Where(e => AllConsumtions.Any(f => f.Food.SepidzId == e.Code)).ToList();
+            AllConsumtions = AllConsumtions.Where(e => cards.Any(f => f.Code == e.Food.SepidzId)).ToList();
+
+            #endregion
+
+            #region calculate
+
+            Consumtion consumtion = new Consumtion();
+            List<Consumtion> consumtions = new List<Consumtion>();
+
+            foreach (var item in cards)
+            {
+                consumtion = AllConsumtions.Single(e => e.Food.SepidzId == item.Code);
+                consumtions.Add(new Consumtion
+                {
+                    Amount = consumtion.Amount * item.Ted,
+                });
+            }
+
+            float AmountAllConsumtions = consumtions.Sum(e => e.Amount);
+
+            #endregion
+
+            #region Insert To DB
+
+            DailyWarehouseHandlingProce dailyWarehouseHandlingProces = new DailyWarehouseHandlingProce();
+            DailyWarehouseHandlingProcesDetail details = new DailyWarehouseHandlingProcesDetail();
+
+            details = new DailyWarehouseHandlingProcesDetail
+            {
+                Id = Guid.NewGuid().ToString(),
+                DateCreated = DateTime.Now,
+                DateModified = DateTime.Now,
+                FirstPeriod = viewModel.FirstPeriod,
+                EndPeroid = viewModel.EndPeriod,
+                InputAmount = viewModel.AmountInput,
+                TotalSepidzSale = AmountAllConsumtions,
+                TotalZoodPazSale = viewModel.AnonymousSale,
+                DailyWarehouseHandlingProcesId = Guid.NewGuid().ToString(),
+                IsHide = false,
+            };
+
+            dailyWarehouseHandlingProces = new DailyWarehouseHandlingProce
+            {
+                Id = Guid.NewGuid().ToString(),
+                DateCreated = DateTime.Now,
+                DateModified = DateTime.Now,
+                ProductId = viewModel.ProductId,
+                IsHide = false,
+                PersianDate = _dateTimeConverterService.ConvertEnglishDateToPersianDate(DateTime.Now.Date),
+                AmountOfDifference = (details.TotalSepidzSale + details.TotalZoodPazSale) - (details.InputAmount + details.FirstPeriod) + (details.EndPeroid)
+            };
+
+            await _dailyWahouseHandlingProcesDetailGenericRepository.InsertEntityAsync(details);
+            await _dailyWarehouseHandlingProceGenericRepository.InsertEntityAsync(dailyWarehouseHandlingProces);
+            await _dailyWarehouseHandlingProceGenericRepository.SaveChangeAsync();
+
+            #endregion
+
+            TempData["Alert"] = _alertService.ShowAlert(Services.Enums.SweetAlertIcon.success, "پیغام موفقیت آمیز", "اطلاعات با موفقیت ذخیره شدند");
+            return RedirectToAction(nameof(DailyWahouseHandling));
+
+        }
         #endregion
+
     }
 }

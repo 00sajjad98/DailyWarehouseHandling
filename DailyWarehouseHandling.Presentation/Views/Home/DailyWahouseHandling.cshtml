@@ -84,7 +84,7 @@
                                     <!--begin::Stats-->
                                     <div class="hoverBtn rounded min-w-80px py-3 px-4 mx-2 mb-3 d-flex align-items-center justify-content-center" style="padding:0!important">
                                         <div class="fw-semibold text-gray-500 " style="width:100%">
-                                            <a style="width: 100%;display: block;padding: 10px;text-align: center;cursor:pointer">محاسبه</a>
+                                            <a style="width: 100%;display: block;padding: 10px;text-align: center;cursor:pointer" onclick="ShowModal('محاسبه','Home/ShowModal?productId=@item.Id')">محاسبه</a>
                                         </div>
                                     </div>
                                     <!--end::Stats-->
@@ -162,7 +162,7 @@
                                                                                     <span class="badge badge-light-success fw-bold px-4 py-3"> محاسبه شده</span>
                                                                                 </td>
                                                                                 <td class="text-center">
-                                                                                    <a href="#" class="btn btn-light btn-sm">نمایش</a>
+                                                                                        <a onclick="ShowModal('محاسبه','Home/ShowModal?productId=@item.Id')" class="btn btn-light btn-sm">نمایش</a>
                                                                                 </td>
                                                                             </tr>
 
@@ -182,6 +182,32 @@
             <!--end::Tab Content-->
             <!--begin::Modals-->
         </div>
+
+		<div class="modal">
+			<!--begin::Modal dialog-->
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+				<!--begin::Modal content-->
+				<div class="modal-content rounded">
+					<!--begin::Modal header-->
+					<div class="modal-header justify-content-end border-0 pb-0">
+						<!--begin::Close-->
+						<div class="btn btn-sm btn-icon btn-active-color-primary" data-bs-dismiss="modal">
+                            <a onclick="closeModal()">	<i class="ki-outline ki-cross fs-1"></i></a>
+						</div>
+						<!--end::Close-->
+					</div>
+					<!--end::Modal header-->
+					<!--begin::Modal body-->
+					<div class="modal-body" style="padding:0 50px">
+					
+					</div>
+					<!--end::Modal body-->
+				</div>
+				<!--end::Modal content-->
+			</div>
+			<!--end::Modal dialog-->
+		</div>
+
         <script src="~/lib/jquery/dist/jquery.min.js"></script>
         <script src="~/lib/jquery/dist/jquery.js"></script>
         <script>
@@ -198,6 +224,26 @@
                         $(element[i]).parent().parent().parent().css("display", "none");
                     }
                 }
+            }
+
+            function ShowModal(modalTitle, url) {
+                debugger;
+                $.get("/" + url,
+                    function (result) {
+                        $(".modal-body").html(result);
+                        $(".modal-title").text(modalTitle);
+                        $(".modal").removeClass('fade');
+                        $(".modal").slideDown(1200);
+
+                    });
+            }
+
+            function closeModal(){
+                $(".modal").slideUp(1200,
+                    function () {
+                        $(".modal-body").html(null);
+                        $(".modal-title").text("");
+                    });
             }
         </script>
 
