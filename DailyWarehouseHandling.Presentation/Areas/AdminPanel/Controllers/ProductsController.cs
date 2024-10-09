@@ -26,7 +26,7 @@ namespace DailyWarehouseHandling.Presentation.Areas.AdminPanel.Controllers
 
 		public async Task<IActionResult> Index()
 		{
-			return View(await _context.GetAllEntitiesAsync());
+			return View(await _context.GetAllEntitiesByConditionAsync(e=>e.IsHide==false));
 		}
 
 		#endregion
