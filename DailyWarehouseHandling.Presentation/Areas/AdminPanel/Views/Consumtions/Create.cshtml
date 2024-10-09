@@ -1,0 +1,113 @@
+﻿@model DailyWarehouseHandling.Domain.Models.Consumtion
+
+@{
+    ViewData["Title"] = "افزودن میزان مصرف جدید";
+}
+
+<div class="d-flex flex-column flex-column-fluid">
+	<!--begin::Toolbar-->
+	<div id="kt_app_toolbar" class="app-toolbar pt-7 pt-lg-10">
+		<!--begin::Toolbar wrapper-->
+		<div class="app-toolbar-wrapper d-flex flex-stack flex-wrap gap-4 w-100">
+			<!--begin::Page title-->
+			<div class="page-title d-flex flex-column justify-content-center gap-1 me-3 ms-1">
+				<!--begin::Breadcrumb-->
+				<ul class="breadcrumb breadcrumb-separatorless fw-semibold fs-7">
+					<!--begin::item-->
+					<li class="breadcrumb-item text-gray-700 fw-bold lh-1 mx-n1">
+						<a asp-action="Index" asp-controller="Home" class="text-hover-primary">
+							<i class="ki-outline ki-home text-gray-700 fs-6"></i>
+						</a>
+					</li>
+					<!--end::item-->
+					<!--begin::item-->
+					<li class="breadcrumb-item">
+						<i class="ki-outline ki-right fs-7 text-gray-700"></i>
+					</li>
+					<!--end::item-->
+					<!--begin::item-->
+					<!--end::item-->
+					<!--begin::item-->
+					<li class="breadcrumb-item text-gray-500 mx-n1">
+						<a asp-action="Index" asp-controller="Consumtions" class="text-hover-primary">
+							لیست مقادیر مصرف شده
+						</a>
+					</li>
+
+					<li class="breadcrumb-item">
+						<i class="ki-outline ki-right fs-7 text-gray-700"></i>
+					</li>
+					<!--end::item-->
+					<!--begin::item-->
+					<!--end::item-->
+					<!--begin::item-->
+					<li class="breadcrumb-item text-gray-500 mx-n1">افزودن میزان مصرف جدید</li>
+					<!--end::item-->
+				</ul>
+				<!--end::Breadcrumb-->
+				<!--begin::Title-->
+				<!--end::Title-->
+			</div>
+			<!--end::Page title-->
+
+		</div>
+		<!--end::Toolbar wrapper-->
+	</div>
+	<!--end::Toolbar-->
+	<!--begin::Content-->
+	<div id="kt_app_content" class="app-content">
+		<!--begin::کارت-->
+		<div class="card">
+			<!--begin::کارت header-->
+			<div class="card-header border-0 pt-6">
+				<!--end::کارت toolbar-->
+			</div>
+			<!--end::کارت header-->
+			<!--begin::کارت body-->
+			<div class="card-body py-4">
+				<form asp-action="Create" asp-controller="Consumtions" asp-area="AdminPanel" enctype="multipart/form-data">
+					<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+					<div class="row">
+						<div class="form-group col-lg-6 col-12">
+                            <label asp-for="FoodId" class="control-label"></label>
+                            <select asp-for="FoodId" class="form-control select2" asp-items="ViewBag.FoodId"></select>
+						</div>
+                        <div class="form-group col-lg-6 col-12">
+                            <label asp-for="ProductId" class="control-label"></label>
+                            <select asp-for="ProductId" class="form-control select2" asp-items="ViewBag.ProductId"></select>
+                        </div>
+                        <div class="form-group col-lg-6 col-12">
+                            <label asp-for="Amount" class="control-label"></label>
+                            <input asp-for="Amount" class="form-control" />
+                            <span asp-validation-for="Amount" class="text-danger"></span>
+                        </div>
+						<div class="form-group col-lg-6 col-12 mt-5">
+							<input type="submit" value="ثبت اطلاعات" class="btn btn-primary" />
+						</div>
+					</div>
+				</form>
+
+			</div>
+			<!--end::کارت body-->
+		</div>
+		<!--end::کارت-->
+	</div>
+	<!--end::Content-->
+</div>
+
+
+<link href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
+<script src="~/lib/bootstrap/dist/js/bootstrap.min.js"></script>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/js/select2.min.js"></script>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <!------ Include the above in your HEAD tag ---------->
+
+}
+
+<script>
+    $('.select2').select2();
+</script>

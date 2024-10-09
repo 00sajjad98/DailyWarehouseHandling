@@ -90,6 +90,7 @@ namespace DailyWarehouseHandling.Presentation.Areas.AdminPanel.Controllers
 			{
 				try
 				{
+					food.DateModified=DateTime.Now;
 					_context.UpdateEntity(food);
 					await _context.SaveChangeAsync();
 				}

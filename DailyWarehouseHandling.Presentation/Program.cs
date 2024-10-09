@@ -3,6 +3,8 @@ using DailyWarehouseHandling.Infrastructure.Infrastructures.Impelementation;
 using DailyWarehouseHandling.Infrastructure.Infrastructures.Interface;
 using DailyWarehouseHandling.Services.ApplicationService.Impelementation;
 using DailyWarehouseHandling.Services.ApplicationService.interfaces;
+using DailyWarehouseHandling.Services.DomainService.Consumtions.Impelementation;
+using DailyWarehouseHandling.Services.DomainService.Consumtions.Interface;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -27,6 +29,8 @@ builder.Services.AddIdentity<IdentityUser, IdentityRole>(option =>
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped<IAlertService, AlertService>();
 builder.Services.AddScoped<IImageUploadService, ImageUploadService>();
+builder.Services.AddScoped<IConsumtionService,ConsumtionService>();
+
 
 
 var app = builder.Build();
