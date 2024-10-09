@@ -1,0 +1,119 @@
+﻿@model DailyWarehouseHandling.Domain.Models.Product
+
+@{
+    ViewData["Title"] = "ویرایش محصول";
+}
+
+<div class="d-flex flex-column flex-column-fluid">
+    <!--begin::Toolbar-->
+    <div id="kt_app_toolbar" class="app-toolbar pt-7 pt-lg-10">
+        <!--begin::Toolbar wrapper-->
+        <div class="app-toolbar-wrapper d-flex flex-stack flex-wrap gap-4 w-100">
+            <!--begin::Page title-->
+            <div class="page-title d-flex flex-column justify-content-center gap-1 me-3 ms-1">
+                <!--begin::Breadcrumb-->
+                <ul class="breadcrumb breadcrumb-separatorless fw-semibold fs-7">
+                    <!--begin::item-->
+                    <li class="breadcrumb-item text-gray-700 fw-bold lh-1 mx-n1">
+                        <a asp-action="Index" asp-controller="Home" class="text-hover-primary">
+                            <i class="ki-outline ki-home text-gray-700 fs-6"></i>
+                        </a>
+                    </li>
+                    <!--end::item-->
+                    <!--begin::item-->
+                    <li class="breadcrumb-item">
+                        <i class="ki-outline ki-right fs-7 text-gray-700"></i>
+                    </li>
+                    <!--end::item-->
+                    <!--begin::item-->
+                    <!--end::item-->
+                    <!--begin::item-->
+                    <li class="breadcrumb-item text-gray-500 mx-n1">
+                        <a asp-action="Index" asp-controller="Products" class="text-hover-primary">
+                            لیست محصولات
+                        </a>
+                    </li>
+
+                    <li class="breadcrumb-item">
+                        <i class="ki-outline ki-right fs-7 text-gray-700"></i>
+                    </li>
+                    <!--end::item-->
+                    <!--begin::item-->
+                    <!--end::item-->
+                    <!--begin::item-->
+                    <li class="breadcrumb-item text-gray-500 mx-n1">ویرایش محصول</li>
+                    <!--end::item-->
+                </ul>
+                <!--end::Breadcrumb-->
+                <!--begin::Title-->
+                <!--end::Title-->
+            </div>
+            <!--end::Page title-->
+
+        </div>
+        <!--end::Toolbar wrapper-->
+    </div>
+    <!--end::Toolbar-->
+    <!--begin::Content-->
+    <div id="kt_app_content" class="app-content">
+        <!--begin::کارت-->
+        <div class="card">
+            <!--begin::کارت header-->
+            <div class="card-header border-0 pt-6">
+                <!--end::کارت toolbar-->
+            </div>
+            <!--end::کارت header-->
+            <!--begin::کارت body-->
+            <div class="card-body py-4">
+                <form asp-action="EditData" asp-controller="Products" asp-area="AdminPanel" enctype="multipart/form-data">
+                    <input type="hidden" asp-for="Id"/>
+                    <input type="hidden" asp-for="DateCreated"/>
+                    <input type="hidden" asp-for="DateModified"/>
+                    <input type="hidden" asp-for="ImageName"/>
+                    <input type="hidden" asp-for="IsActive"/>
+                    <input type="hidden" asp-for="IsHide"/>
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <div class="row">
+                        <div class="form-group col-lg-6 col-12">
+                            <label asp-for="ProductName" class="control-label"></label>
+                            <input asp-for="ProductName" class="form-control"/>
+                            <span asp-validation-for="ProductName" class="text-danger"></span>
+                        </div>
+                        <div class="form-group col-lg-6 col-12">
+                            <label asp-for="UnitOfMeasurement" class="control-label"></label>
+                            <input asp-for="UnitOfMeasurement" class="form-control"/>
+                            <span asp-validation-for="UnitOfMeasurement" class="text-danger"></span>
+                        </div>
+                        <div class="form-group col-lg-6 col-12">
+                            <label asp-for="Description" class="control-label"></label>
+                            <input asp-for="Description" class="form-control"/>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+                        <div class="form-group col-lg-6 col-12 d-flex align-item-center flex-column" style="
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center!important;
+">
+                            <label for="ImageName" class="control-label">عکس محصول</label>
+                            <input id="ImageName" name="ImageName" type="file"/>
+                        </div>
+                        <div class="form-group col-lg-6 col-12 mt-5">
+                            <input type="submit" value="ثبت اطلاعات" class="btn btn-primary"/>
+                        </div>
+                    </div>
+                </form>
+
+            </div>
+            <!--end::کارت body-->
+        </div>
+        <!--end::کارت-->
+    </div>
+    <!--end::Content-->
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
