@@ -1,3 +1,4 @@
+using DailyWarehouseHandling.Domain.Models;
 using DailyWarehouseHandling.Infrastructure.DbContext;
 using DailyWarehouseHandling.Infrastructure.Infrastructures.Impelementation;
 using DailyWarehouseHandling.Infrastructure.Infrastructures.Interface;
