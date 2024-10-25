@@ -27,11 +27,14 @@ public partial class DailyWarehouseHandilngDbContext : IdentityDbContext<Identit
 
 	public virtual DbSet<Product> Products { get; set; }
 
+  
 
-
-	protected override void OnModelCreating(ModelBuilder modelBuilder)
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
-		modelBuilder.Entity<Consumtion>(entity =>
+
+        modelBuilder.Entity<IdentityRole>().ToTable("AspNetUserRoles");
+
+        modelBuilder.Entity<Consumtion>(entity =>
 		{
 			entity.HasIndex(e => e.FoodId, "IX_Consumtions_FoodId");
 
@@ -70,7 +73,9 @@ public partial class DailyWarehouseHandilngDbContext : IdentityDbContext<Identit
 		});
 
 		OnModelCreatingPartial(modelBuilder);
-	}
+        base.OnModelCreating(modelBuilder);
 
-	partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
+    }
+
+    partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
 }

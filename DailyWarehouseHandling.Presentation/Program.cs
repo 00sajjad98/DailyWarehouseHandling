@@ -6,6 +6,8 @@ using DailyWarehouseHandling.Services.ApplicationService.Impelementation;
 using DailyWarehouseHandling.Services.ApplicationService.interfaces;
 using DailyWarehouseHandling.Services.DomainService.Consumtions.Impelementation;
 using DailyWarehouseHandling.Services.DomainService.Consumtions.Interface;
+using DailyWarehouseHandling.Services.DomainService.Sepidz.Impelementation;
+using DailyWarehouseHandling.Services.DomainService.Sepidz.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -31,6 +33,7 @@ builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepositor
 builder.Services.AddScoped<IAlertService, AlertService>();
 builder.Services.AddScoped<IImageUploadService, ImageUploadService>();
 builder.Services.AddScoped<IConsumtionService,ConsumtionService>();
+builder.Services.AddScoped<ISepidzHandlerService, SepidzHandlerService>();
 
 
 

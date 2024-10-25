@@ -19,5 +19,6 @@ public partial class Product : BaseEntity
 
 	public string? ImageName { get; set; }
 
-	public virtual ICollection<Consumtion> Consumtions { get; set; } = new List<Consumtion>();
+    public bool IsForFood { get; set; }
+    public virtual ICollection<Consumtion> Consumtions { get; set; } = new List<Consumtion>();
 }

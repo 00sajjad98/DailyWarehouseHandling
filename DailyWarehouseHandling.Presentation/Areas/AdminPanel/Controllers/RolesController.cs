@@ -75,7 +75,7 @@ namespace DailyWarehouseHandling.Presentation.Areas.AdminPanel.Controllers
 
 		[HttpPost]
 		[ValidateAntiForgeryToken]
-		public async Task<IActionResult> Edit(string id, [Bind("Id,Name,NormalizedName,ConcurrencyStamp")] Role role)
+		public async Task<IActionResult> Edit(string id, [Bind("Id,Name,NormalizedName,ConcurrencyStamp")] IdentityRole role)
 		{
 			if (id != role.Id)
 			{
