@@ -6,8 +6,11 @@ using DailyWarehouseHandling.Presentation.Models;
 using DailyWarehouseHandling.Services.ApplicationService.interfaces;
 using DailyWarehouseHandling.Services.DomainService.Sepidz.Interfaces;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
+using Telegram.Bot;
+using Telegram.Bot.Types;
 
 namespace DailyWarehouseHandling.Presentation.Controllers
 {
@@ -338,6 +341,97 @@ namespace DailyWarehouseHandling.Presentation.Controllers
                     writetext.WriteLine("True");
                 }
             }
+            return RedirectToAction(nameof(DailyWahouseHandling));
+        }
+
+        #endregion
+
+        #region Bot Telegram
+
+        [HttpPost]
+        public async Task<IActionResult> SendDataToChanelTelegram()
+        {
+            var dailyWarehouseHandlingProce = await _dailyWarehouseHandlingProceGenericRepository.GetAllEntitiesByConditionAsync(e => e.DateCreated.Date == DateTime.Now.Date);
+            List<SendDataToBotViewModel> productAmountDiffrent = new List<SendDataToBotViewModel>();
+            foreach (var item in dailyWarehouseHandlingProce)
+            {
+                var product= await _productGenericRepository.GetEntityByIdAsync(item.ProductId);
+                productAmountDiffrent.Add(new SendDataToBotViewModel
+                {
+                    ProductName =product.ProductName,
+                    AmountDiffrent = item.AmountOfDifference
+                });
+            }
+            string caption = $"❗❗ نتیجه انبار گردانی امروز ❗❗" + $"\r\n {_dateTimeConverterService.ConvertEnglishDateToPersianDate(DateTime.Now)} \r\n ";
+            foreach (var item in productAmountDiffrent)
+            {
+                string status = "";
+
+                if (item.AmountDiffrent == 0)
+                {
+                    status = "✅";
+                }
+                else if(item.AmountDiffrent > 0)
+                {
+                    status = item.AmountDiffrent.ToString().Replace("/", ".") + " + " ;
+                }
+                else
+                {
+                    status =item.AmountDiffrent.ToString().Replace("/", ".").Replace("-","") + " - " ;
+                }
+
+                caption += $"\r\n {item.ProductName} : {status} \r\n";
+            }
+
+                var botClient = new TelegramBotClient("6909860631:AAGx19ILL3ucpdFRmSy-haJgIzI4hrACJiM");
+            Message message = await botClient.SendPhotoAsync(
+                chatId: "-1002020454591",
+                photo: "https://i.pinimg.com/564x/36/e5/23/36e5238c45ac6679d9706f41a3eb105a.jpg",
+                caption: caption);
+
+
+
+            caption = string.Empty;
+            caption = $"❗❗ اقلام باقی مانده از انبار گردانی امروز ❗❗" + $"\r\n {_dateTimeConverterService.ConvertEnglishDateToPersianDate(DateTime.Now)} \r\n ";
+            var dailyWarehouseHandlingDetailProce = await _dailyWahouseHandlingProcesDetailGenericRepository.GetAllEntitiesByConditionAsync(e => e.DateCreated.Date == DateTime.Now.Date.Date ,includes:e=>e.DailyWarehouseHandlingProces);
+                productAmountDiffrent = new List<SendDataToBotViewModel>();
+            foreach (var item in dailyWarehouseHandlingDetailProce)
+            {
+                var product = await _productGenericRepository.GetEntityByIdAsync(item.DailyWarehouseHandlingProces.ProductId);
+                productAmountDiffrent.Add(new SendDataToBotViewModel
+                {
+                    ProductName = product.ProductName,
+                    AmountDiffrent = item.EndPeroid
+                });
+            }
+
+            foreach (var item in productAmountDiffrent)
+            {
+                string status = "";
+
+                if (item.AmountDiffrent == 0)
+                {
+                    status = "✅";
+                }
+                else if (item.AmountDiffrent > 0)
+                {
+                    status = item.AmountDiffrent.ToString().Replace("/", ".") + " + ";
+                }
+                else
+                {
+                    status = item.AmountDiffrent.ToString().Replace("/", ".").Replace("-", "") + " - ";
+                }
+
+                caption += $"\r\n {item.ProductName} : {status} \r\n";
+            }
+
+            botClient = new TelegramBotClient("6909860631:AAGx19ILL3ucpdFRmSy-haJgIzI4hrACJiM");
+            message = await botClient.SendPhotoAsync(
+                chatId: "-1002045008081",
+                photo: "https://i.pinimg.com/564x/36/e5/23/36e5238c45ac6679d9706f41a3eb105a.jpg",
+                caption: caption);
+
+            TempData["Alert"] = _alertService.ShowAlert(Services.Enums.SweetAlertIcon.success, "پیغام موفقیت آمیز", "اطلاعات با موفقیت برای هیئت مدیره ارسال شد.");
             return RedirectToAction(nameof(DailyWahouseHandling));
         }
 

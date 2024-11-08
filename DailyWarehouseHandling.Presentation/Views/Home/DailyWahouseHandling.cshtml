@@ -186,7 +186,7 @@
                                                                                                                 <div class="me-5 position-relative">
                                                                                                                     <!--begin::Avatar-->
                                                                                                                     <div class="symbol symbol-35px symbol-circle">
-                                                                                                                        <img alt="@item.ImageName" src="~/images/Products/ThumbnailPhoto/@item.ImageName">
+                                                                                                                        <img alt="@item.ImageName" src="/images//Products/ThumbnailPhoto/@item.ImageName">
                                                                                                                     </div>
                                                                                                                     <!--end::Avatar-->
                                                                                                                 </div>
@@ -248,9 +248,14 @@
                 </div> <!--end::Tab pane-->
             </div>
             <!--end::Tab Content-->
+          
             <!--begin::Modals-->
         </div>
-
+        <div style="display: flex;justify-content: left;align-items: center;margin: 20px 0;">
+            <form asp-action="SendDataToChanelTelegram" asp-controller="Home">
+                <button class="btn btn-primary" type="submit">ارسال اطلاعات</button>
+            </form>
+        </div>
         <div class="modal">
             <!--begin::Modal dialog-->
             <div class="modal-dialog modal-dialog-centered modal-lg">
