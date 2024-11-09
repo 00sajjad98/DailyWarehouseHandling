@@ -112,8 +112,8 @@ namespace DailyWarehouseHandling.Presentation.Controllers
             Product product = await _productGenericRepository.GetEntityByIdAsync(productId);
             cards = cards.Where(e => AllConsumtionForThisProduct.Any(f => f.Food.SepidzId == e.Code)).ToList();
             List<ShowSalesFoodsForModalInDailyWarehouseHandlingViewModel> viewmodel = new List<ShowSalesFoodsForModalInDailyWarehouseHandlingViewModel>();
-            TempData["product"] =await _productGenericRepository.GetEntityByIdAsync(productId);
-                foreach (var card in cards.GroupBy(e => e.Code).ToList())
+            TempData["product"] = await _productGenericRepository.GetEntityByIdAsync(productId);
+            foreach (var card in cards.GroupBy(e => e.Code).ToList())
             {
                 viewmodel.Add(new ShowSalesFoodsForModalInDailyWarehouseHandlingViewModel
                 {
@@ -182,7 +182,7 @@ namespace DailyWarehouseHandling.Presentation.Controllers
                 InputAmount = viewModel.AmountInput,
                 TotalSepidzSale = AmountAllConsumtions,
                 TotalZoodPazSale = viewModel.AnonymousSale,
-                DailyWarehouseHandlingProcesId =Id,
+                DailyWarehouseHandlingProcesId = Id,
                 IsHide = false,
             };
 
@@ -196,6 +196,7 @@ namespace DailyWarehouseHandling.Presentation.Controllers
                 PersianDate = _dateTimeConverterService.ConvertEnglishDateToPersianDate(DateTime.Now.Date),
                 AmountOfDifference = (details.TotalSepidzSale + details.TotalZoodPazSale) - (details.InputAmount + details.FirstPeriod) + (details.EndPeroid)
             };
+            dailyWarehouseHandlingProces.AmountOfDifference = (float)Math.Round(Convert.ToDouble(dailyWarehouseHandlingProces.AmountOfDifference), 2);
 
             await _dailyWarehouseHandlingProceGenericRepository.InsertEntityAsync(dailyWarehouseHandlingProces);
             await _dailyWarehouseHandlingProceGenericRepository.SaveChangeAsync();
@@ -308,7 +309,7 @@ namespace DailyWarehouseHandling.Presentation.Controllers
             dailyWarehouseHandlingProces.IsHide = false;
             dailyWarehouseHandlingProces.PersianDate = _dateTimeConverterService.ConvertEnglishDateToPersianDate(DateTime.Now.Date);
             dailyWarehouseHandlingProces.AmountOfDifference = (details.TotalSepidzSale + details.TotalZoodPazSale) - (details.InputAmount + details.FirstPeriod) + (details.EndPeroid);
-
+            dailyWarehouseHandlingProces.AmountOfDifference = (float)Math.Round(Convert.ToDouble(dailyWarehouseHandlingProces.AmountOfDifference), 2);
             #endregion
 
             _dailyWahouseHandlingProcesDetailGenericRepository.UpdateEntity(details);
@@ -358,10 +359,10 @@ namespace DailyWarehouseHandling.Presentation.Controllers
             List<SendDataToBotViewModel> productAmountDiffrent = new List<SendDataToBotViewModel>();
             foreach (var item in dailyWarehouseHandlingProce)
             {
-                var product= await _productGenericRepository.GetEntityByIdAsync(item.ProductId);
+                var product = await _productGenericRepository.GetEntityByIdAsync(item.ProductId);
                 productAmountDiffrent.Add(new SendDataToBotViewModel
                 {
-                    ProductName =product.ProductName,
+                    ProductName = product.ProductName,
                     AmountDiffrent = item.AmountOfDifference
                 });
             }
@@ -374,19 +375,19 @@ namespace DailyWarehouseHandling.Presentation.Controllers
                 {
                     status = "✅";
                 }
-                else if(item.AmountDiffrent > 0)
+                else if (item.AmountDiffrent > 0)
                 {
-                    status = item.AmountDiffrent.ToString().Replace("/", ".") + " + " ;
+                    status = item.AmountDiffrent.ToString().Replace("/", ".") + " + ";
                 }
                 else
                 {
-                    status =item.AmountDiffrent.ToString().Replace("/", ".").Replace("-","") + " - " ;
+                    status = item.AmountDiffrent.ToString().Replace("/", ".").Replace("-", "") + " - ";
                 }
 
                 caption += $"\r\n {item.ProductName} : {status} \r\n";
             }
 
-                var botClient = new TelegramBotClient("6909860631:AAGx19ILL3ucpdFRmSy-haJgIzI4hrACJiM");
+            var botClient = new TelegramBotClient("6909860631:AAGx19ILL3ucpdFRmSy-haJgIzI4hrACJiM");
             Message message = await botClient.SendPhotoAsync(
                 chatId: "-1002020454591",
                 photo: "https://i.pinimg.com/564x/36/e5/23/36e5238c45ac6679d9706f41a3eb105a.jpg",
@@ -396,8 +397,8 @@ namespace DailyWarehouseHandling.Presentation.Controllers
 
             caption = string.Empty;
             caption = $"❗❗ اقلام باقی مانده از انبار گردانی امروز ❗❗" + $"\r\n {_dateTimeConverterService.ConvertEnglishDateToPersianDate(DateTime.Now)} \r\n ";
-            var dailyWarehouseHandlingDetailProce = await _dailyWahouseHandlingProcesDetailGenericRepository.GetAllEntitiesByConditionAsync(e => e.DateCreated.Date == DateTime.Now.Date.Date ,includes:e=>e.DailyWarehouseHandlingProces);
-                productAmountDiffrent = new List<SendDataToBotViewModel>();
+            var dailyWarehouseHandlingDetailProce = await _dailyWahouseHandlingProcesDetailGenericRepository.GetAllEntitiesByConditionAsync(e => e.DateCreated.Date == DateTime.Now.Date.Date, includes: e => e.DailyWarehouseHandlingProces);
+            productAmountDiffrent = new List<SendDataToBotViewModel>();
             foreach (var item in dailyWarehouseHandlingDetailProce)
             {
                 var product = await _productGenericRepository.GetEntityByIdAsync(item.DailyWarehouseHandlingProces.ProductId);
@@ -414,15 +415,15 @@ namespace DailyWarehouseHandling.Presentation.Controllers
 
                 if (item.AmountDiffrent == 0)
                 {
-                    status = "✅";
+                    status = "0";
                 }
                 else if (item.AmountDiffrent > 0)
                 {
-                    status = item.AmountDiffrent.ToString().Replace("/", ".") + " + ";
+                    status = item.AmountDiffrent.ToString().Replace("/", ".");
                 }
                 else
                 {
-                    status = item.AmountDiffrent.ToString().Replace("/", ".").Replace("-", "") + " - ";
+                    status = item.AmountDiffrent.ToString().Replace("/", ".").Replace("-", "");
                 }
 
                 caption += $"\r\n {item.ProductName} : {status} \r\n";
