@@ -9,7 +9,7 @@ namespace DailyWarehouseHandling.Services.DomainService.Sepidz.Impelementation
 {
 	public class SepidzHandlerService : ISepidzHandlerService
 	{
-		private readonly string _connectionString = "Server=.;Database=Restaurant;Integrated Security = True;TrustServerCertificate=True";
+		private readonly string _connectionString = "Password=5544332211;Persist Security Info=True;User ID=sa;Initial Catalog=Restaurant;Data Source=192.168.250.80;TrustServerCertificate=True";
 		private readonly string GetDataFromMoshRoz = $@"SELECT [Num] ,Code,[Name] ,[Tel] ,[TarYY] ,[TarMM],[TarDD],[Takhfif] ,[Price] , [CodeR] ,[Keryeh] ,[Address] ,[NamePard] ,Gerd , NameR FROM [Restaurant].[dbo].[MoshRoz1]";
 		private readonly string GetDataFromMosh1 = $@"SELECT [Num] ,Code,[Name] ,[Tel] ,[TarYY] ,[TarMM],[TarDD],[Takhfif] ,[Price] , [CodeR] ,[Keryeh] ,[Address] ,[NamePard] ,Gerd , NameR FROM [Restaurant].[dbo].[Mosh1]";
 		private readonly string GetDataFromMoshRoz2 = $@"SELECT * FROM [Restaurant].[dbo].[MoshRoz2]";
@@ -54,7 +54,11 @@ namespace DailyWarehouseHandling.Services.DomainService.Sepidz.Impelementation
 				if (con2.State == ConnectionState.Closed) con2.Open();
 				_objs =  con.Query<SepidzCard>(NewQuery);
 				result = _objs.ToList();
-				return result;
+                if (result.Count == 0)
+                {
+                    result = new List<SepidzCard>();
+                }
+                return result;
 			}
 		}
 
@@ -94,7 +98,12 @@ namespace DailyWarehouseHandling.Services.DomainService.Sepidz.Impelementation
 				_objs = await con2.QueryAsync<SepidzOrder>(NewQuery);
 				result = _objs.ToList();
 
-				return result;
+                if (result.Count == 0)
+                {
+					result = new List<SepidzOrder>();
+                }
+
+                return result;
 			}
 
 		}

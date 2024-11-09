@@ -111,22 +111,27 @@
                                     </div>
                                     <div>
                                         @{
-                                            var dailyW = dailyWahouseHandlingProce.Single(e => e.ProductId == item.Id);
+                                            var dailyW = dailyWahouseHandlingProce.SingleOrDefault(e => e.ProductId == item.Id);
+                                            if (dailyW is not null)
+                                            {
+                                                @if (dailyW is not null && dailyW.AmountOfDifference > 0)
+                                                {
+                                                    <span class="badge badge-light-primary fw-bold px-4 py-3" style="padding:15px!important"> @dailyW.AmountOfDifference.ToString().Replace("/", ".") +</span>
+                                                }
+
+                                                else if (dailyW is not null && dailyW.AmountOfDifference == 0)
+                                                {
+                                                    <span class="badge badge-light-success fw-bold px-4 py-3" style="padding:15px!important"> @dailyW.AmountOfDifference.ToString().Replace("-", "")</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge badge-light-danger fw-bold px-4 py-3" style="padding:15px!important"> @dailyW.AmountOfDifference.ToString().Replace("/", ".").Replace("-", "") -</span>
+                                                }
+                                            }
                                         }
 
-                                        @if (dailyW.AmountOfDifference > 0)
-                                        {
-                                            <span class="badge badge-light-primary fw-bold px-4 py-3" style="padding:15px!important"> @dailyW.AmountOfDifference.ToString().Replace("/", ".") +</span>
-                                        }
 
-                                        else if (dailyW.AmountOfDifference == 0)
-                                        {
-                                            <span class="badge badge-light-success fw-bold px-4 py-3" style="padding:15px!important"> @dailyW.AmountOfDifference.ToString().Replace("-", "")</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge badge-light-danger fw-bold px-4 py-3" style="padding:15px!important"> @dailyW.AmountOfDifference.ToString().Replace("/", ".").Replace("-", "") -</span>
-                                        }
+                                      
                                     </div>
                                     <!--end::Stats-->
                                     <!--begin::Stats-->
@@ -202,19 +207,22 @@
                                                                                                         <td class="text-center">
                                                 @if (dailyWahouseHandlingProce.Any(e => e.ProductId == item.Id))
                                                 {
-                                                    var daily = dailyWahouseHandlingProce.Single(e => e.ProductId == item.Id);
+                                                    var daily = dailyWahouseHandlingProce.SingleOrDefault(e => e.ProductId == item.Id);
                                                                                                                            <span class="badge badge-light-warning fw-bold px-4 py-3"> محاسبه شده</span>
-                                                    if (daily.AmountOfDifference > 0)
+                                                  if (daily is not null)
                                                     {
-                                                                                                                                        <span class="badge badge-light-primary fw-bold px-4 py-3"> @daily.AmountOfDifference.ToString().Replace("/", ".") +</span>
-                                                    }
-                                                    else if (daily.AmountOfDifference == 0)
-                                                    {
-                                                                                                                                         <span class="badge badge-light-success fw-bold px-4 py-3"> @daily.AmountOfDifference.ToString().Replace("/", ".")</span>
-                                                    }
-                                                    else
-                                                    {
-                                                                                                                                        <span class="badge badge-light-danger fw-bold px-4 py-3"> @daily.AmountOfDifference.ToString().Replace("-", "").Replace("/", ".") -</span>
+                                                        if (daily is not null && daily.AmountOfDifference > 0)
+                                                        {
+                                                                                                                                                        <span class="badge badge-light-primary fw-bold px-4 py-3"> @daily.AmountOfDifference.ToString().Replace("/", ".") +</span>
+                                                        }
+                                                        else if (daily is not null && daily.AmountOfDifference == 0)
+                                                        {
+                                                                                                                                                         <span class="badge badge-light-success fw-bold px-4 py-3"> @daily.AmountOfDifference.ToString().Replace("/", ".")</span>
+                                                        }
+                                                        else
+                                                        {
+                                                                                                                                                        <span class="badge badge-light-danger fw-bold px-4 py-3"> @daily.AmountOfDifference.ToString().Replace("-", "").Replace("/", ".") -</span>
+                                                        }
                                                     }
                                                 }
                                                 else

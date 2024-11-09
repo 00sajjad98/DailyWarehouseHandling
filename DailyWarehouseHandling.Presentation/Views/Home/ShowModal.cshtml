@@ -1,4 +1,8 @@
 ﻿@model List<DailyWarehouseHandling.Domain.ViewModels.ShowSalesFoodsForModalInDailyWarehouseHandlingViewModel>
+@using DailyWarehouseHandling.Domain.Models
+@{
+    var product = TempData["product"] as Product;
+}
 <div class="d-flex flex-column flex-column-fluid">
 
     <!--begin::Content-->
@@ -7,16 +11,16 @@
         <div class="card" style="border:none">
             <!--begin::کارت header-->
             <div class="card-header border-0 pt-6" style="display: flex;flex-direction: column;align-items: center;justify-content: center;">
-                <img src="~/images/Products/ThumbnailPhoto/@Model.First().ImageName" style="width:50px;height:50px;border-radius:100px"/>
-               <h2 class="text-center">@Model.First().ProductName</h2>
-                <h6 class="text-center" style="font-weight: 100;">@Model.First().ProductDescription</h6>
+                <img src="~/images/Products/ThumbnailPhoto/@product.ImageName" style="width:50px;height:50px;border-radius:100px"/>
+               <h2 class="text-center">@product.ProductName</h2>
+                <h6 class="text-center" style="font-weight: 100;">@product.Description</h6>
             </div>
             <!--end::کارت header-->
             <!--begin::کارت body-->
             <div class="card-body py-4">
                 <form asp-action="CalculateDailyWarehouseHandling" asp-controller="Home">
                     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-                    <input type="hidden" name="ProductId" value="@Model.First().ProductId" />
+                    <input type="hidden" name="ProductId" value="@product.Id" />
                     <div class="row">
                         <div class="form-group col-6" style="margin:15px 0">
                             <label class="control-label" for="FirstPeriod">باقی مانده روز قبل :</label>
@@ -43,9 +47,12 @@
                         </div>
 
 
-                        @foreach (var item in Model)
+                   @if (Model is not null && Model.Any())
                         {
-                            <p>@item.Foodname : @item.AmountSale</p>
+                            @foreach (var item in Model)
+                            {
+                                <p>@item.Foodname : @item.AmountSale</p>
+                            }
                         }
 
                         <div class="form-group col-lg-6 col-12 mt-5">

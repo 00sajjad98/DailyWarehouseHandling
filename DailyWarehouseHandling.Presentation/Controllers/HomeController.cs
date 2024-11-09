@@ -112,7 +112,8 @@ namespace DailyWarehouseHandling.Presentation.Controllers
             Product product = await _productGenericRepository.GetEntityByIdAsync(productId);
             cards = cards.Where(e => AllConsumtionForThisProduct.Any(f => f.Food.SepidzId == e.Code)).ToList();
             List<ShowSalesFoodsForModalInDailyWarehouseHandlingViewModel> viewmodel = new List<ShowSalesFoodsForModalInDailyWarehouseHandlingViewModel>();
-            foreach (var card in cards.GroupBy(e => e.Code).ToList())
+            TempData["product"] =await _productGenericRepository.GetEntityByIdAsync(productId);
+                foreach (var card in cards.GroupBy(e => e.Code).ToList())
             {
                 viewmodel.Add(new ShowSalesFoodsForModalInDailyWarehouseHandlingViewModel
                 {
@@ -170,6 +171,7 @@ namespace DailyWarehouseHandling.Presentation.Controllers
             DailyWarehouseHandlingProce dailyWarehouseHandlingProces = new DailyWarehouseHandlingProce();
             DailyWarehouseHandlingProcesDetail details = new DailyWarehouseHandlingProcesDetail();
 
+            string Id = Guid.NewGuid().ToString();
             details = new DailyWarehouseHandlingProcesDetail
             {
                 Id = Guid.NewGuid().ToString(),
@@ -180,13 +182,13 @@ namespace DailyWarehouseHandling.Presentation.Controllers
                 InputAmount = viewModel.AmountInput,
                 TotalSepidzSale = AmountAllConsumtions,
                 TotalZoodPazSale = viewModel.AnonymousSale,
-                DailyWarehouseHandlingProcesId = Guid.NewGuid().ToString(),
+                DailyWarehouseHandlingProcesId =Id,
                 IsHide = false,
             };
 
             dailyWarehouseHandlingProces = new DailyWarehouseHandlingProce
             {
-                Id = Guid.NewGuid().ToString(),
+                Id = Id,
                 DateCreated = DateTime.Now,
                 DateModified = DateTime.Now,
                 ProductId = viewModel.ProductId,
@@ -195,9 +197,10 @@ namespace DailyWarehouseHandling.Presentation.Controllers
                 AmountOfDifference = (details.TotalSepidzSale + details.TotalZoodPazSale) - (details.InputAmount + details.FirstPeriod) + (details.EndPeroid)
             };
 
-            await _dailyWahouseHandlingProcesDetailGenericRepository.InsertEntityAsync(details);
             await _dailyWarehouseHandlingProceGenericRepository.InsertEntityAsync(dailyWarehouseHandlingProces);
             await _dailyWarehouseHandlingProceGenericRepository.SaveChangeAsync();
+            await _dailyWahouseHandlingProcesDetailGenericRepository.InsertEntityAsync(details);
+            await _dailyWahouseHandlingProcesDetailGenericRepository.SaveChangeAsync();
 
             #endregion
 
