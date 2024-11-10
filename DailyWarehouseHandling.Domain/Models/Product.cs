@@ -5,7 +5,12 @@ namespace DailyWarehouseHandling.Domain.Models;
 
 public partial class Product : BaseEntity
 {
-	[Display(Name = "نام محصول")]
+    public Product()
+    {
+        MonthlyWarehouseHandlingDetails = new HashSet<MonthlyWarehouseHandlingDetail>();
+    }
+
+    [Display(Name = "نام محصول")]
 	public string? ProductName { get; set; }
 
 
@@ -21,4 +26,5 @@ public partial class Product : BaseEntity
 
     public bool IsForFood { get; set; }
     public virtual ICollection<Consumtion> Consumtions { get; set; } = new List<Consumtion>();
+    public virtual ICollection<MonthlyWarehouseHandlingDetail> MonthlyWarehouseHandlingDetails { get; set; }
 }

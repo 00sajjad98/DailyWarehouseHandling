@@ -27,7 +27,11 @@ public partial class DailyWarehouseHandilngDbContext : IdentityDbContext<Identit
 
 	public virtual DbSet<Product> Products { get; set; }
 
-  
+    public virtual DbSet<MonthlyWarehouseHandlingPorce> MonthlyWarehouseHandlingPorces { get; set; }
+
+    public virtual DbSet<MonthlyWarehouseHandlingDetail> MonthlyWarehouseHandlingDetails { get; set; }
+
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{

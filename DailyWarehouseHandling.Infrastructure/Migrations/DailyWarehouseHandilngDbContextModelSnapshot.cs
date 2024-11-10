@@ -227,6 +227,127 @@ namespace DailyWarehouseHandling.Infrastructure.Migrations
                     b.ToTable("Foods");
                 });
 
+            modelBuilder.Entity("DailyWarehouseHandling.Domain.Models.MonthlyWarehouseHandlingDetail", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<float>("AmountSales")
+                        .HasColumnType("real");
+
+                    b.Property<float>("AnnonymousSales")
+                        .HasColumnType("real");
+
+                    b.Property<DateTime>("DateCreated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DateModified")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DateOfHiding")
+                        .HasColumnType("datetime2");
+
+                    b.Property<float>("EndOfTheMonth")
+                        .HasColumnType("real");
+
+                    b.Property<float>("Entrance")
+                        .HasColumnType("real");
+
+                    b.Property<string>("FifthExtraProperty")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FirstExtraProperty")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<float>("FirstOfTheMonth")
+                        .HasColumnType("real");
+
+                    b.Property<string>("FourthExtraProperty")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsHide")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("MonthlyWarehouseHandlingId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ProductId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<float>("Result")
+                        .HasColumnType("real");
+
+                    b.Property<string>("SecondExtraProperty")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ThirdExtraProperty")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MonthlyWarehouseHandlingId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("MonthlyWarehouseHandlingDetails");
+                });
+
+            modelBuilder.Entity("DailyWarehouseHandling.Domain.Models.MonthlyWarehouseHandlingPorce", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("DateCreated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DateModified")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DateOfHiding")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EndDate")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FifthExtraProperty")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FirstExtraProperty")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FourthExtraProperty")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsFinally")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsHide")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("SecondExtraProperty")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("StartDate")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ThirdExtraProperty")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MonthlyWarehouseHandlingPorces");
+                });
+
             modelBuilder.Entity("DailyWarehouseHandling.Domain.Models.Product", b =>
                 {
                     b.Property<string>("Id")
@@ -514,6 +635,25 @@ namespace DailyWarehouseHandling.Infrastructure.Migrations
                     b.Navigation("DailyWarehouseHandlingProces");
                 });
 
+            modelBuilder.Entity("DailyWarehouseHandling.Domain.Models.MonthlyWarehouseHandlingDetail", b =>
+                {
+                    b.HasOne("DailyWarehouseHandling.Domain.Models.MonthlyWarehouseHandlingPorce", "MonthlyWarehouseHandlingPorce")
+                        .WithMany("MonthlyWarehouseHandlingDetails")
+                        .HasForeignKey("MonthlyWarehouseHandlingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DailyWarehouseHandling.Domain.Models.Product", "Product")
+                        .WithMany("MonthlyWarehouseHandlingDetails")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MonthlyWarehouseHandlingPorce");
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -575,9 +715,16 @@ namespace DailyWarehouseHandling.Infrastructure.Migrations
                     b.Navigation("Consumtions");
                 });
 
+            modelBuilder.Entity("DailyWarehouseHandling.Domain.Models.MonthlyWarehouseHandlingPorce", b =>
+                {
+                    b.Navigation("MonthlyWarehouseHandlingDetails");
+                });
+
             modelBuilder.Entity("DailyWarehouseHandling.Domain.Models.Product", b =>
                 {
                     b.Navigation("Consumtions");
+
+                    b.Navigation("MonthlyWarehouseHandlingDetails");
                 });
 #pragma warning restore 612, 618
         }
