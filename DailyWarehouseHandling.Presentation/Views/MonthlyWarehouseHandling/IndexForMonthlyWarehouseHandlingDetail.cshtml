@@ -1,0 +1,362 @@
+﻿@using DailyWarehouseHandling.Domain.Models
+@model List<Product>
+
+@{
+    ViewData["Title"] = "IndexForMonthlyWarehouseHandlingDetail";
+    string monthlyWarehouseHandlingId = TempData["monthlyId"] as string;
+
+    List<MonthlyWarehouseHandlingDetail> dailyWahouseHandlingProce = (TempData["monthlyDetail"] is not null) ? TempData["monthlyDetail"] as List<MonthlyWarehouseHandlingDetail> : new List<MonthlyWarehouseHandlingDetail>();
+
+}
+
+
+<style>
+    .hoverBtn {
+        border: 1px dashed gray;
+        transition: 0.9s
+    }
+
+        .hoverBtn:hover {
+            border: 1px dashed #009ef7
+        }
+</style>
+
+<div id="kt_app_content" class="app-content">
+
+    <!--begin::Toolbar-->
+    <div class="d-flex flex-wrap flex-stack pb-7">
+        <!--begin::Title-->
+        <div class="d-flex flex-wrap align-items-center my-1">
+            <!--begin::جستجو-->
+            <div class="d-flex align-items-center position-relative my-1">
+                <i class="ki-outline ki-magnifier fs-3 position-absolute ms-3"></i>
+                <input type="text" onkeyup="Search(this.value)" class="form-control form-control-sm form-control-solid w-150px ps-10" placeholder="جستجو">
+            </div>
+            <!--end::جستجو-->
+        </div>
+        <!--end::Title-->
+        <!--begin::کنترلرها-->
+        <div class="d-flex flex-wrap my-1">
+            <!--begin::Tab nav-->
+            <ul class="nav nav-pills me-6 mb-2 mb-sm-0" role="tablist">
+                <li class="nav-item m-0" role="presentation">
+                    <a class="btn btn-sm btn-icon btn-light btn-color-muted btn-active-primary me-3 " id="view_1" onclick="setView('chidemani')" data-bs-toggle="tab" href="#kt_project_users_card_pane" aria-selected="true" role="tab">
+                        <i class="ki-outline ki-element-plus fs-2"></i>
+                    </a>
+                </li>
+                <li class="nav-item m-0" role="presentation">
+                    <a class="btn btn-sm btn-icon btn-light btn-color-muted btn-active-primary" id="view_2" onclick="setView('table')" data-bs-toggle="tab" href="#kt_project_users_table_pane" aria-selected="false" tabindex="-1" role="tab">
+                        <i class="ki-outline ki-row-horizontal fs-2"></i>
+                    </a>
+                </li>
+            </ul>
+            <!--end::Tab nav-->
+
+        </div>
+        <!--end::کنترلرها-->
+    </div>
+    <!--end::Toolbar-->
+    <!--begin::Tab Content-->
+    <div class="tab-content">
+        <!--begin::Tab pane-->
+        <div id="kt_project_users_card_pane" class="tab-pane fade" role="tabpanel">
+            <!--begin::Row-->
+            <div class="row g-6 g-xl-9">
+                @foreach (var item in Model.OrderBy(e => e.ProductName))
+                {
+
+                    <!--begin::Col-->
+                    <div class="col-md-6 col-xxl-4">
+                        <!--begin::کارت-->
+                        <div class="card">
+                            <!--begin::کارت body-->
+                            <div class="card-body d-flex flex-center flex-column pt-12 p-9" style="position:relative;overflow:hidden">
+                                @if (dailyWahouseHandlingProce.Any(e => e.ProductId == item.Id))
+                                {
+                                    <div style="display: flex;position: absolute;top: 11%;left: -8%;rotate: -45deg;background: green;width: 150px;height: 25px;    text-align: center;    justify-content: center;    align-items: center;color:white">
+                                        محاسبه شده
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div style="display: flex;position: absolute;top: 11%;left: -8%;rotate: -45deg;background: red;width: 150px;height: 25px;    text-align: center;    justify-content: center;    align-items: center;color:white">
+                                        محاسبه نشده
+                                    </div>
+                                }
+
+                                <!--begin::Avatar-->
+                                <div class="symbol symbol-65px symbol-circle mb-5">
+                                    <img src="~/images/Products/ThumbnailPhoto/@item.ImageName" alt="@item.ImageName">
+                                    <div class="bg-success position-absolute border border-4 border-body h-15px w-15px rounded-circle translate-middle start-100 top-100 ms-n3 mt-n3"></div>
+                                </div>
+                                <!--end::Avatar-->
+                                <!--begin::نام-->
+                                <a href="#" class="fs-4 text-gray-800 text-hover-primary fw-bold mb-0" data-name="@item.ProductName">@item.ProductName</a>
+                                <!--end::نام-->
+                                <!--begin::جایگاه-->
+                                <div class="fw-semibold text-gray-500 mb-6">@item.Description</div>
+                                <!--end::جایگاه-->
+                                <!--begin::Info-->
+                                <div class="d-flex flex-center flex-wrap">
+                                    <!--begin::Stats-->
+                                    <div class="hoverBtn rounded min-w-80px py-3 px-4 mx-2  d-flex align-items-center justify-content-center" style="padding:0!important">
+                                        <div class="fw-semibold text-gray-500 " style="width:100%">
+                                            @if (dailyWahouseHandlingProce.Any(e => e.ProductId == item.Id))
+                                            {
+                                                var detailId = dailyWahouseHandlingProce.Where(e => e.ProductId == item.Id).Single();
+
+
+                                                <a style="width: 100%;display: block;padding: 10px;text-align: center;cursor:pointer" onclick="ShowModal('محاسبه','MonthlyWarehouseHandling/ShowModalForEditMonthlyForUser?productId=@item.Id&monthlyWarehouseHandlingDetail=@detailId.Id')">محاسبه</a>
+                                            }
+                                            else
+                                            {
+                                                <a style="width: 100%;display: block;padding: 10px;text-align: center;cursor:pointer" onclick="ShowModal('محاسبه','MonthlyWarehouseHandling/ShowModalMonthly?productId=@item.Id&monthlyWarehouseHandlingProceId=@monthlyWarehouseHandlingId')">محاسبه</a>
+
+                                            }
+
+                                        </div>
+                                    </div>
+                                    <div>
+                                        @{
+                                            var dailyW = dailyWahouseHandlingProce.SingleOrDefault(e => e.ProductId == item.Id);
+                                            if (dailyW is not null)
+                                            {
+                                                @if (dailyW is not null && dailyW.Result > 0)
+                                                {
+                                                    <span class="badge badge-light-primary fw-bold px-4 py-3" style="padding:15px!important"> @dailyW.Result.ToString().Replace("/", ".") +</span>
+                                                }
+
+                                                else if (dailyW is not null && dailyW.Result == 0)
+                                                {
+                                                    <span class="badge badge-light-success fw-bold px-4 py-3" style="padding:15px!important"> @dailyW.Result.ToString().Replace("-", "")</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge badge-light-danger fw-bold px-4 py-3" style="padding:15px!important"> @dailyW.Result.ToString().Replace("/", ".").Replace("-", "") -</span>
+                                                }
+                                            }
+                                        }
+
+
+
+                                    </div>
+                                    <!--end::Stats-->
+                                    <!--begin::Stats-->
+                                    <!--end::Stats-->
+                                </div>
+                                <!--end::Info-->
+                            </div>
+                            <!--end::کارت body-->
+                        </div>
+                        <!--end::کارت-->
+                    </div>
+                    <!--end::Col-->
+                }
+
+            </div>
+            <!--end::Row-->
+        </div>
+        <!--end::Tab pane-->
+        <!--begin::Tab pane-->
+        <div id="kt_project_users_table_pane" class="tab-pane fade" role="tabpanel">
+            <!--begin::کارت-->
+            <div class="card card-flush">
+                <!--begin::کارت body-->
+                <div class="card-body pt-0">
+                    <!--begin::Table container-->
+                    <div class="table-responsive">
+                        <!--begin::Table-->
+                        <div id="kt_project_users_table_wrapper" class="dt-container dt-bootstrap5 dt-empty-footer">
+                            <div id="" class="table-responsive">
+                                <table class="table table-row-bordered table-row-dashed gy-4 align-middle fw-bold" style="width: 100%;">
+                                    <thead class="fs-7 text-gray-500 text-uppercase">
+                                        <tr role="row">
+                                            <th class="min-w-250px text-center dt-orderable-asc dt-orderable-desc" data-dt-column="0" rowspan="1" colspan="1" aria-label="مدیریت: Activate to sort" tabindex="0">
+                                                <span class="dt-column-title" role="button">مدیریت</span><span class="dt-column-order"></span>
+                                            </th>
+                                            <th class="min-w-150px text-center dt-orderable-asc dt-orderable-desc" data-dt-column="1" rowspan="1" colspan="1" aria-label="تاریخ: Activate to sort" tabindex="0">
+                                                <span class="dt-column-title" role="button">تاریخ</span><span class="dt-column-order"></span>
+                                            </th>
+                                            <th class="min-w-90px text-center dt-type-numeric dt-orderable-asc dt-orderable-desc" data-dt-column="2" rowspan="1" colspan="1" aria-label=": Activate to sort" tabindex="0">
+                                                <span class="dt-column-title" role="button"></span><span class="dt-column-order"></span>
+                                            </th>
+                                            <th class="min-w-90px text-center dt-orderable-asc dt-orderable-desc" data-dt-column="3" rowspan="1" colspan="1" aria-label="وضعیت: Activate to sort" tabindex="0">
+                                                <span class="dt-column-title" role="button">وضعیت</span><span class="dt-column-order"></span>
+                                            </th>
+                                            <th class="min-w-50px text-center dt-orderable-none" data-dt-column="4" rowspan="1" colspan="1" aria-label="جزییات">
+                                                <span class="dt-column-title">جزییات</span><span class="dt-column-order"></span>
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody @foreach (var item in Model.OrderBy(e => e.ProductName))
+                                    {
+                                                                                              <tr>
+                                                                                                            <td class="text-center d-flex justify-content-center">
+                                                                                                                <!--begin::user-->
+                                                                                                                <div class="d-flex align-items-center">
+                                                                                                                    <!--begin::Wrapper-->
+                                                                                                                    <div class="me-5 position-relative">
+                                                                                                                        <!--begin::Avatar-->
+                                                                                                                        <div class="symbol symbol-35px symbol-circle">
+                                                                                                                            <img alt="@item.ImageName" src="/images//Products/ThumbnailPhoto/@item.ImageName">
+                                                                                                                        </div>
+                                                                                                                        <!--end::Avatar-->
+                                                                                                                    </div>
+                                                                                                                    <!--end::Wrapper-->
+                                                                                                                    <!--begin::Info-->
+                                                                                                                        <a href="" class="mb-1 text-gray-800 text-hover-primary" data-name="@item.ProductName">@item.ProductName</a>
+                                                                                                                    <!--end::Info-->
+                                                                                                                </div>
+                                                                                                                <!--end::user-->
+                                                                                                            </td>
+                                                                                                            <td class="text-center" data-order="2024-06-24T00:00:00+03:30">@item.Description</td>
+                                                                                                            <td class="dt-type-numeric text-center"></td>
+                                                                                                            <td class="text-center">
+                                                @if (dailyWahouseHandlingProce.Any(e => e.ProductId == item.Id))
+                                                {
+                                                    var daily = dailyWahouseHandlingProce.SingleOrDefault(e => e.ProductId == item.Id);
+                                                                                                                                   <span class="badge badge-light-warning fw-bold px-4 py-3"> محاسبه شده</span>
+                                                    if (daily is not null)
+                                                    {
+                                                        if (daily is not null && daily.Result > 0)
+                                                        {
+                                                                                                                                                                        <span class="badge badge-light-primary fw-bold px-4 py-3"> @daily.Result.ToString().Replace("/", ".") +</span>
+                                                        }
+                                                        else if (daily is not null && daily.Result == 0)
+                                                        {
+                                                                                                                                                                         <span class="badge badge-light-success fw-bold px-4 py-3"> @daily.Result.ToString().Replace("/", ".")</span>
+                                                        }
+                                                        else
+                                                        {
+                                                                                                                                                                        <span class="badge badge-light-danger fw-bold px-4 py-3"> @daily.Result.ToString().Replace("-", "").Replace("/", ".") -</span>
+                                                        }
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                                                                                                   <span class="badge badge-light-danger fw-bold px-4 py-3"> محاسبه نشده</span>
+                                                }
+                                                                                                               </td>
+                                                                                                            <td class="text-center">
+                                                @if (dailyWahouseHandlingProce.Any(e => e.ProductId == item.Id))
+                                                {
+                                                     var daily = dailyWahouseHandlingProce.SingleOrDefault(e => e.ProductId == item.Id);
+                                                    
+                                                                                                                       <a onclick="ShowModal('محاسبه','MonthlyWarehouseHandling/ShowModalForEditMonthlyForUser?productId=@item.Id&monthlyWarehouseHandlingDetail=@daily.Id')" class="btn btn-light btn-sm">محاسبه</a>
+                                                }
+                                                else
+                                                {
+                                                                                                                                                                <a onclick="ShowModal('محاسبه','MonthlyWarehouseHandling/ShowModalMonthly?productId=@item.Id&monthlyWarehouseHandlingProceId=@monthlyWarehouseHandlingId')" class="btn btn-light btn-sm">محاسبه</a>
+                                                }
+                                                                                                            </td>
+                                                                                                        </tr>
+
+
+                                    }
+                                </tbody>
+                                </table>
+                                <!--end::Table-->
+                            </div>
+                            <!--end::Table container-->
+                        </div>
+                        <!--end::کارت body-->
+                    </div>
+                    <!--end::کارت-->
+                </div> <!--end::Tab pane-->
+            </div>
+            <!--end::Tab Content-->
+            <!--begin::Modals-->
+        </div>
+        <div style="display: flex;justify-content: left;align-items: center;margin: 20px 0;">
+            <form asp-action="SendDataToChanelTelegram" asp-controller="MonthlyWarehouseHandling" asp-route-proceId="@monthlyWarehouseHandlingId">
+                <button class="btn btn-primary" type="submit">ارسال اطلاعات</button>
+            </form>
+        </div>
+        <div class="modal">
+            <!--begin::Modal dialog-->
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <!--begin::Modal content-->
+                <div class="modal-content rounded">
+                    <!--begin::Modal header-->
+                    <div class="modal-header justify-content-end border-0 pb-0">
+                        <!--begin::Close-->
+                        <div class="btn btn-sm btn-icon btn-active-color-primary" data-bs-dismiss="modal">
+                            <a onclick="closeModal()">	<i class="ki-outline ki-cross fs-1"></i></a>
+                        </div>
+                        <!--end::Close-->
+                    </div>
+                    <!--end::Modal header-->
+                    <!--begin::Modal body-->
+                    <div class="modal-body" style="padding:0 50px">
+                    </div>
+                    <!--end::Modal body-->
+                </div>
+                <!--end::Modal content-->
+            </div>
+            <!--end::Modal dialog-->
+        </div>
+
+        <script src="~/lib/jquery/dist/jquery.min.js"></script>
+        <script src="~/lib/jquery/dist/jquery.js"></script>
+        <script>
+            $(function(){
+               var viewname = localStorage.getItem('view');
+               if(viewname=='chidemani')
+               {
+                   $("#view_1").addClass("active");
+                   $("#kt_project_users_card_pane").addClass("active");
+                   $("#kt_project_users_card_pane").addClass("show");
+               }
+               else{
+                   $("#view_2").addClass("active");
+                   $("#kt_project_users_table_pane").addClass("active");
+                   $("#kt_project_users_table_pane").addClass("show");
+               }
+            });
+
+            function setView(name){
+                localStorage.setItem('view',name);
+            }
+
+            function Search(serachcontent) {
+                debugger;
+                var serachContent = serachcontent;
+                var element = document.querySelectorAll("a[data-name]");
+
+                for (let i = 0; i < element.length; i++) {
+                    txtValue = element[i].getAttribute("data-name");
+                    if (txtValue.indexOf(serachContent) > -1) {
+                        $(element[i]).parent().parent().parent().css("display", "");
+                    } else {
+                        $(element[i]).parent().parent().parent().css("display", "none");
+                    }
+                }
+            }
+
+            function ShowModal(modalTitle, url) {
+                debugger;
+                $.get("/" + url,
+                    function (result) {
+                        debugger;
+                        $(".modal-body").html(result);
+                        $(".modal-title").text(modalTitle);
+                        $(".modal").removeClass('fade');
+                        $(".modal").slideDown(1200);
+
+                    });
+            }
+
+            function closeModal() {
+                $(".modal").slideUp(1200,
+                    function () {
+                        $(".modal-body").html(null);
+                        $(".modal-title").text("");
+                    });
+            }
+        </script>
+
+        <style>
+            #kt_project_users_table_paginate, #kt_project_users_table_length {
+                display: none;
+            }
+        </style>

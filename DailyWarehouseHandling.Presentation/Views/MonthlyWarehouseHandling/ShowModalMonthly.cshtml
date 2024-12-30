@@ -1,0 +1,71 @@
+﻿@model List<DailyWarehouseHandling.Domain.ViewModels.ShowSalesFoodsForModalInMonthlyWarehouseHandlingViewModel>
+@using DailyWarehouseHandling.Domain.Models
+@{
+    var product = (TempData["product"] is null) ? new Product (): TempData["product"] as Product;
+}
+<div class="d-flex flex-column flex-column-fluid">
+
+    <!--begin::Content-->
+    <div id="kt_app_content" class="app-content shadow-none p-0">
+        <!--begin::کارت-->
+        <div class="card" style="border:none">
+            <!--begin::کارت header-->
+            <div class="card-header border-0 pt-6" style="display: flex;flex-direction: column;align-items: center;justify-content: center;">
+                <img src="~/images/Products/ThumbnailPhoto/@product.ImageName" style="width:50px;height:50px;border-radius:100px" />
+                <h2 class="text-center">@product.ProductName</h2>
+                <h6 class="text-center" style="font-weight: 100;">@product.Description</h6>
+            </div>
+            <!--end::کارت header-->
+            <!--begin::کارت body-->
+            <div class="card-body py-4">
+                <form asp-action="CalculateMonthlyWarehouseHandling" asp-controller="MonthlyWarehouseHandling" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <input type="hidden" name="ProductId" value="@product.Id" />
+                    <input type="hidden" name="MonthlyWarehouseHandlingProceId" value="@Model[0].MonthlyWarehouseHandlingProceId" />
+                    <div class="row">
+                        <div class="form-group col-6" style="margin:15px 0">
+                            <label class="control-label" for="FirstPeriod">اول دوره :</label>
+                            <input class="form-control" name="FirstPeriod" value="0" />
+                            <span class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-6" style="margin:15px 0">
+                            <label class="control-label" for="AmountInput">میزان ورودی :</label>
+                            <input class="form-control" name="AmountInput" value="0" />
+                            <span class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-6" style="margin:15px 0">
+                            <label class="control-label" for="EndPeriod">میزان پایان دوره :</label>
+                            <input class="form-control" name="EndPeriod" value="0" />
+                            <span class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group col-6" style="margin:15px 0">
+                            <label class="control-label" for="AnonymousSale">میزان فروش متفرقه :</label>
+                            <input class="form-control" name="AnonymousSale" value="0" />
+                            <span class="text-danger"></span>
+                        </div>
+
+
+                        @if (Model is not null && Model.Any())
+                        {
+                            @foreach (var item in Model)
+                            {
+                                <p>@item.Foodname : @item.AmountSale</p>
+                            }
+                        }
+
+                        <div class="form-group col-lg-6 col-12 mt-5">
+                            <input type="submit" value="ثبت اطلاعات" class="btn btn-primary" />
+                        </div>
+                    </div>
+                </form>
+
+            </div>
+            <!--end::کارت body-->
+        </div>
+        <!--end::کارت-->
+    </div>
+    <!--end::Content-->
+</div>

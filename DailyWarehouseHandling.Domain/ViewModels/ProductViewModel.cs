@@ -18,5 +18,8 @@ namespace DailyWarehouseHandling.Domain.ViewModels
 		public string? Description { get; set; }
 
 		public string? ImageName { get; set; }
-	}
+
+        public bool IsForFood { get; set; }
+
+    }
 }

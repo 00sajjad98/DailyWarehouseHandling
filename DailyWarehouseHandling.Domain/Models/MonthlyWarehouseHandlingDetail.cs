@@ -20,28 +20,28 @@ namespace DailyWarehouseHandling.Domain.Models
 
         [Display(Name = "اول دوره")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "{0} باید مقدار دهی شود")]
-        public float FirstOfTheMonth { get; set; }
+        public double FirstOfTheMonth { get; set; }
 
 
         [Display(Name = "آخر دوره")]
         [Required(AllowEmptyStrings = false, ErrorMessage = "{0} باید مقدار دهی شود")]
-        public float EndOfTheMonth { get; set; }
+        public double EndOfTheMonth { get; set; }
 
 
         [Display(Name = "میزان ورودی")]
-        public float Entrance { get; set; }
+        public double Entrance { get; set; }
 
 
         [Display(Name = "میزان فروش")]
-        public float AmountSales { get; set; }
+        public double AmountSales { get; set; }
 
 
         [Display(Name = "فروش متفرقه")]
-        public float AnnonymousSales { get; set; }
+        public double AnnonymousSales { get; set; }
 
 
         [Display(Name = "نتیجه")]
-        public float Result { get; set; }
+        public double Result { get; set; }
 
         #endregion
 

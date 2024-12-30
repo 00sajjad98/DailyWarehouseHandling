@@ -41,7 +41,7 @@ namespace DailyWarehouseHandling.Presentation.Areas.AdminPanel.Controllers
 			return View();
 		}
 
-		public async Task<IActionResult> InsertData(IFormFile? ImageName, string? ProductName, string UnitOfMeasurement = null, string Description = null)
+		public async Task<IActionResult> InsertData(IFormFile? ImageName, string? ProductName, string UnitOfMeasurement = null, string Description = null , bool IsForFood=false)
 		{
 			if (ImageName is null || string.IsNullOrEmpty(ProductName) || string.IsNullOrEmpty(UnitOfMeasurement) || string.IsNullOrEmpty(Description))
 			{
@@ -74,6 +74,7 @@ namespace DailyWarehouseHandling.Presentation.Areas.AdminPanel.Controllers
 			product.DateModified = DateTime.Now;
 			product.ProductName = ProductName;
 			product.UnitOfMeasurement = UnitOfMeasurement;
+			product.IsForFood = IsForFood;
 
 			await _context.InsertEntityAsync(product);
 			await _context.SaveChangeAsync();
@@ -103,7 +104,7 @@ namespace DailyWarehouseHandling.Presentation.Areas.AdminPanel.Controllers
 
 		[HttpPost]
 		[ValidateAntiForgeryToken]
-		public async Task<IActionResult> EditData(IFormFile? ImageName, Product product)
+		public async Task<IActionResult> EditData(IFormFile? ImageName, Product product, bool IsForFood)
 		{
 			try
 			{
@@ -129,6 +130,7 @@ namespace DailyWarehouseHandling.Presentation.Areas.AdminPanel.Controllers
 				productFromDB.ProductName=product.ProductName;
 				productFromDB.UnitOfMeasurement=product.UnitOfMeasurement;
 				productFromDB.IsHide=product.IsHide;
+				productFromDB.IsForFood = product.IsForFood;
 				productFromDB.DateModified=DateTime.Now;
 				_context.UpdateEntity(productFromDB);
 				await _context.SaveChangeAsync();
