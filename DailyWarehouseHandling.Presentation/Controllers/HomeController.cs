@@ -2,13 +2,10 @@
 using DailyWarehouseHandling.Domain.Models.Sepidz;
 using DailyWarehouseHandling.Domain.ViewModels;
 using DailyWarehouseHandling.Infrastructure.Infrastructures.Interface;
-using DailyWarehouseHandling.Presentation.Models;
 using DailyWarehouseHandling.Services.ApplicationService.interfaces;
 using DailyWarehouseHandling.Services.DomainService.Sepidz.Interfaces;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Mvc;
-using System.Diagnostics;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 
@@ -55,7 +52,7 @@ namespace DailyWarehouseHandling.Presentation.Controllers
             {
                 if (DateTime.Now.TimeOfDay > Convert.ToDateTime("16:00").TimeOfDay)
                 {
-                    TempData["DailyWarehouseHandling"] = await _dailyWarehouseHandlingProceGenericRepository.GetAllEntitiesByConditionAsync(e => e.IsHide == false && e.DateCreated.Date == DateTime.Now.Date);
+                    TempData["DailyWarehouseHandling"] = _dailyWarehouseHandlingProceGenericRepository.GetAllEntitiesByConditionAsync(e => e.IsHide == false && e.DateCreated.Date == DateTime.Now.Date).Result.Distinct();
                     return View(await _productGenericRepository.GetAllEntitiesByConditionAsync(e => e.IsForFood == true && e.IsHide == false && e.IsActive == true));
                 }
                 else
@@ -65,7 +62,7 @@ namespace DailyWarehouseHandling.Presentation.Controllers
             }
             else
             {
-                TempData["DailyWarehouseHandling"] = await _dailyWarehouseHandlingProceGenericRepository.GetAllEntitiesByConditionAsync(e => e.IsHide == false && e.DateCreated.Date == DateTime.Now.Date);
+                TempData["DailyWarehouseHandling"] =  _dailyWarehouseHandlingProceGenericRepository.GetAllEntitiesByConditionAsync(e => e.IsHide == false && e.DateCreated.Date == DateTime.Now.Date).Result.Distinct();
                 return View(await _productGenericRepository.GetAllEntitiesByConditionAsync(e => e.IsForFood == true && e.IsHide == false && e.IsActive == true));
             }
 
@@ -131,18 +128,26 @@ namespace DailyWarehouseHandling.Presentation.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CalculateDailyWarehouseHandling(DataFromModalForDailyWarehouseHandlingViewModel viewModel)
+        public ActionResult CalculateDailyWarehouseHandling(DataFromModalForDailyWarehouseHandlingViewModel viewModel)
         {
+            #region CheckIfExists
+
+            if (_dailyWarehouseHandlingProceGenericRepository.EntityExists(expression: e => e.ProductId == viewModel.ProductId && e.DateCreated.Date == DateTime.Now.Date) == true)
+            {
+                return RedirectToAction(nameof(DailyWahouseHandling));
+            }
+
+            #endregion
 
             #region Get Data from sepidz
 
-            List<SepidzCard> cards = await GetDataFromSepidz();
+            List<SepidzCard> cards = GetDataFromSepidz().Result;
 
             #endregion
 
             #region Get consumtions for this Product
 
-            var AllConsumtions = await _consumtionGenericRepository.GetAllEntitiesByConditionAsync(e => e.ProductId == viewModel.ProductId, includes: e => e.Food);
+            var AllConsumtions = _consumtionGenericRepository.GetAllEntitiesByCondition(e => e.ProductId == viewModel.ProductId, includes: e => e.Food);
             cards = cards.Where(e => AllConsumtions.Any(f => f.Food.SepidzId == e.Code)).ToList();
             AllConsumtions = AllConsumtions.Where(e => cards.Any(f => f.Code == e.Food.SepidzId)).ToList();
 
@@ -198,10 +203,10 @@ namespace DailyWarehouseHandling.Presentation.Controllers
             };
             dailyWarehouseHandlingProces.AmountOfDifference = (float)Math.Round(Convert.ToDouble(dailyWarehouseHandlingProces.AmountOfDifference), 2);
 
-            await _dailyWarehouseHandlingProceGenericRepository.InsertEntityAsync(dailyWarehouseHandlingProces);
-            await _dailyWarehouseHandlingProceGenericRepository.SaveChangeAsync();
-            await _dailyWahouseHandlingProcesDetailGenericRepository.InsertEntityAsync(details);
-            await _dailyWahouseHandlingProcesDetailGenericRepository.SaveChangeAsync();
+            _dailyWarehouseHandlingProceGenericRepository.InsertEntity(dailyWarehouseHandlingProces);
+            _dailyWarehouseHandlingProceGenericRepository.SaveChange();
+            _dailyWahouseHandlingProcesDetailGenericRepository.InsertEntity(details);
+            _dailyWahouseHandlingProcesDetailGenericRepository.SaveChange();
 
             #endregion
 

@@ -8,5 +8,6 @@ namespace DailyWarehouseHandling.Services.DomainService.Sepidz.Interfaces
         Task<List<SepidzOrder>> GetSepidzOrders(string query);
         Task<List<SepidzCard>> GetSepidzCards(long Num);
         List<SepidzCard> GetSepidzCards(long FromNum,long ToNum);
+        List<SepidzCard> GetSepidzCardsForPersonalityFactors(long FromNum,long ToNum);
     }
 }

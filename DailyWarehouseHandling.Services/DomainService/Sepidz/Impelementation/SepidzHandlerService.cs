@@ -62,7 +62,34 @@ namespace DailyWarehouseHandling.Services.DomainService.Sepidz.Impelementation
 			}
 		}
 
-		public async Task<List<SepidzFood>> GetSepidzFoodsAsync()
+        public List<SepidzCard> GetSepidzCardsForPersonalityFactors(long FromNum, long ToNum)
+        {
+            var NewQuery = GetDataFromMoshRoz2 + $@"  where Num >= {FromNum} and Num <={ToNum}  ";
+            using IDbConnection con = new SqlConnection(_connectionString);
+            if (con.State == ConnectionState.Closed) { con.Open(); }
+            var _objs = con.Query<SepidzCard>(NewQuery);
+            var result = _objs.ToList();
+
+            if (result is not null && result.Any())
+            {
+                return result;
+            }
+            else
+            {
+                NewQuery = GetDataFromMosh2 + $@"  where Num >= {FromNum} and Num <={ToNum} ";
+                using IDbConnection con2 = new SqlConnection(_connectionString);
+                if (con2.State == ConnectionState.Closed) con2.Open();
+                _objs = con.Query<SepidzCard>(NewQuery);
+                result = _objs.ToList();
+                if (result.Count == 0)
+                {
+                    result = new List<SepidzCard>();
+                }
+                return result;
+            }
+        }
+
+        public async Task<List<SepidzFood>> GetSepidzFoodsAsync()
 		{
 			var Q = @$"SELECT   [Code]      ,[Name]      ,[FoodTypeName]      ,[Price]  FROM[Restaurant].[dbo].[KalaToleed]";
 			using IDbConnection con = new SqlConnection(_connectionString);

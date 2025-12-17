@@ -30,7 +30,7 @@
                         </div>
 
                         <div class="form-group col-6" style="margin:15px 0">
-                            <label class="control-label" for="AmountInput">ورودی امروز :</label>
+                            <label class="control-label" for="AmountInput">میزان ورودی :</label>
                             <input class="form-control" name="AmountInput" value="@ViewBag.AmountInput" />
                             <span class="text-danger"></span>
                         </div>
@@ -47,6 +47,14 @@
                             <span class="text-danger"></span>
                         </div>
 
+                        @if (product.IsForFood == false)
+                        {
+                            <div class="form-group col-6" style="margin:15px 0">
+                                <label class="control-label" for="PersonalityFoods">تعداد غذای پرسنل :</label>
+                                <input class="form-control" name="PersonalityFoods" value="@((ViewBag.PersonalityFoods is null)?0:Convert.ToInt32(ViewBag.PersonalityFoods))" />
+                                <span class="text-danger"></span>
+                            </div>
+                        }
 
                         @if (Model is not null && Model.Any())
                         {

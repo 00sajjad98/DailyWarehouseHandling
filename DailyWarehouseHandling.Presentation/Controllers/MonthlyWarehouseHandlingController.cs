@@ -157,7 +157,7 @@ namespace DailyWarehouseHandling.Presentation.Controllers
             }
 
             TempData["monthlyId"] = monthlyWarehouseHandlingProceId;
-            var alls = await _monthlyDetail.GetAllEntitiesAsync();
+            var alls = await _monthlyDetail.GetAllEntitiesByConditionAsync(e => e.MonthlyWarehouseHandlingId == monthlyWarehouseHandlingProceId);
             TempData["monthlyDetail"] = alls;
             List<Product> products = await _productGenericRepository.GetAllEntitiesByConditionAsync(e => e.IsHide == false);
             return View(products);
@@ -179,7 +179,7 @@ namespace DailyWarehouseHandling.Presentation.Controllers
 
             #endregion
 
-            var AllConsumtionForThisProduct = await _consumtionGenericRepository.GetAllEntitiesByConditionAsync(e => e.ProductId == productId, orderby: f => f.OrderBy(e => e.DateCreated), includes: f => f.Food);
+            var AllConsumtionForThisProduct = await _consumtionGenericRepository.GetAllEntitiesByConditionAsync(e => e.ProductId == productId && e.IsHide == false, orderby: f => f.OrderBy(e => e.DateCreated), includes: f => f.Food);
             Product product = await _productGenericRepository.GetEntityByIdAsync(productId);
             cards = cards.Where(e => AllConsumtionForThisProduct.Any(f => f.Food.SepidzId == e.Code)).ToList();
             List<ShowSalesFoodsForModalInMonthlyWarehouseHandlingViewModel> viewmodel = new List<ShowSalesFoodsForModalInMonthlyWarehouseHandlingViewModel>();
@@ -204,8 +204,9 @@ namespace DailyWarehouseHandling.Presentation.Controllers
             var splitedEndDate = monthly.EndDate.Split("/");
             List<SepidzOrder> orders = new List<SepidzOrder>();
             orders.AddRange(await _sepidzHandlerService.GetSepidzOrders($"where (TarYY>={splitedStartDate[0]} and TarYY<={splitedEndDate[0]}) and (TarMM>={splitedStartDate[1]} and TarMM<={splitedEndDate[1]})and (TarDD>={splitedStartDate[2]} and TarDD<={splitedEndDate[2]})"));
-            var tt = orders.Where(e => e.Code == 799).ToList();
-            List<SepidzCard> cards2 = _sepidzHandlerService.GetSepidzCards(tt.Min(c => c.Num), tt.Max(c => c.Num));
+            List<SepidzCard> cards2 = _sepidzHandlerService.GetSepidzCardsForPersonalityFactors(orders.Min(c => c.Num), orders.Max(c => c.Num));
+            orders = orders.Where(e => e.Code == 799).ToList();
+            cards2 = cards2.Where(e => orders.Any(c => c.Num == e.Num)).ToList();    
             cards2 = cards2.Where(e => AllConsumtionForThisProduct.Any(f => f.Food.SepidzId == e.Code)).ToList();
             var cd2 = cards2.GroupBy(e => e.Code).ToList();
             for (int i = 0; i < cd2.Count; i++)
@@ -218,13 +219,19 @@ namespace DailyWarehouseHandling.Presentation.Controllers
                 });
             }
 
+            TempData["PersonalityFactors"] = personalityfoodsViewModels.DistinctBy(e=>e.Foodname).ToList();
 
             return PartialView(viewmodel);
         }
 
         [HttpPost]
-        public async Task<IActionResult> CalculateMonthlyWarehouseHandling(string FirstPeriod, string ProductId, string AmountInput, string EndPeriod, string AnonymousSale, string monthlyWarehouseHandlingProceId)
+        public async Task<IActionResult> CalculateMonthlyWarehouseHandling(string FirstPeriod, string ProductId, string AmountInput, string EndPeriod, string AnonymousSale, string monthlyWarehouseHandlingProceId, string PersonalityFoods)
         {
+            if (string.IsNullOrEmpty(PersonalityFoods))
+            {
+                PersonalityFoods = "0";
+            }
+
             #region FindMonthly
 
             var monthly = await _monthlyProce.GetEntityByIdAsync(monthlyWarehouseHandlingProceId);
@@ -239,7 +246,7 @@ namespace DailyWarehouseHandling.Presentation.Controllers
 
             #region Get consumtions for this Product
 
-            var AllConsumtions = await _consumtionGenericRepository.GetAllEntitiesByConditionAsync(e => e.ProductId == ProductId, includes: e => e.Food);
+            var AllConsumtions = await _consumtionGenericRepository.GetAllEntitiesByConditionAsync(e => e.ProductId == ProductId && e.IsHide == false, includes: e => e.Food);
             cards = cards.Where(e => AllConsumtions.Any(f => f.Food.SepidzId == e.Code)).ToList();
             AllConsumtions = AllConsumtions.Where(e => cards.Any(f => f.Code == e.Food.SepidzId)).ToList();
 
@@ -284,10 +291,10 @@ namespace DailyWarehouseHandling.Presentation.Controllers
                 MonthlyWarehouseHandlingId = monthlyWarehouseHandlingProceId,
                 IsHide = false,
                 ProductId = ProductId,
-                Result = (AmountAllConsumtions + AnonymousSaleD) - (AmountInputD + FirstPeriodD) + (EndPeriodD)
+                FirstExtraProperty=PersonalityFoods
             };
-
-
+            AmountAllConsumtions -= float.Parse(PersonalityFoods);
+            details.Result = (AmountAllConsumtions + AnonymousSaleD) - (AmountInputD + FirstPeriodD) + (EndPeriodD);
             details.Result = (double)Math.Round(Convert.ToDouble(details.Result), 2);
 
             await _monthlyDetail.InsertEntityAsync(details);
@@ -318,7 +325,7 @@ namespace DailyWarehouseHandling.Presentation.Controllers
 
             #endregion
 
-            var AllConsumtionForThisProduct = await _consumtionGenericRepository.GetAllEntitiesByConditionAsync(e => e.ProductId == productId, orderby: f => f.OrderBy(e => e.DateCreated), includes: f => f.Food);
+            var AllConsumtionForThisProduct = await _consumtionGenericRepository.GetAllEntitiesByConditionAsync(e => e.ProductId == productId && e.IsHide == false, orderby: f => f.OrderBy(e => e.DateCreated), includes: f => f.Food);
             Product product = await _productGenericRepository.GetEntityByIdAsync(productId);
             cards = cards.Where(e => AllConsumtionForThisProduct.Any(f => f.Food.SepidzId == e.Code)).ToList();
             List<ShowSalesFoodsForModalInMonthlyWarehouseHandlingViewModel> viewmodel = new List<ShowSalesFoodsForModalInMonthlyWarehouseHandlingViewModel>();
@@ -344,13 +351,18 @@ namespace DailyWarehouseHandling.Presentation.Controllers
             ViewBag.AnonymousSale = detail.AnnonymousSales;
             ViewBag.DetailId = monthlyWarehouseHandlingDetail;
             ViewBag.ProceId = detail.MonthlyWarehouseHandlingId;
+            ViewBag.PersonalityFoods = detail.FirstExtraProperty;
 
             return PartialView(viewmodel);
         }
 
         [HttpPost]
-        public async Task<IActionResult> CalculateDailyWarehouseHandlingForEdit(string monthlyWarehouseHandlingDetail, string FirstPeriod, string ProductId, string AmountInput, string EndPeriod, string AnonymousSale, string monthlyWarehouseHandlingProceId)
+        public async Task<IActionResult> CalculateDailyWarehouseHandlingForEdit(string monthlyWarehouseHandlingDetail, string FirstPeriod, string ProductId, string AmountInput, string EndPeriod, string AnonymousSale, string monthlyWarehouseHandlingProceId,string PersonalityFoods)
         {
+            if (string.IsNullOrEmpty(PersonalityFoods))
+            {
+                PersonalityFoods = "0";
+            }
             var detail = await _monthlyDetail.GetEntityByIdAsync(monthlyWarehouseHandlingDetail);
             #region FindMonthly
 
@@ -367,7 +379,7 @@ namespace DailyWarehouseHandling.Presentation.Controllers
 
             #region Get consumtions for this Product
 
-            var AllConsumtions = await _consumtionGenericRepository.GetAllEntitiesByConditionAsync(e => e.ProductId == ProductId, includes: e => e.Food);
+            var AllConsumtions = await _consumtionGenericRepository.GetAllEntitiesByConditionAsync(e => e.ProductId == ProductId && e.IsHide == false, includes: e => e.Food);
             cards = cards.Where(e => AllConsumtions.Any(f => f.Food.SepidzId == e.Code)).ToList();
             AllConsumtions = AllConsumtions.Where(e => cards.Any(f => f.Code == e.Food.SepidzId)).ToList();
 
@@ -414,7 +426,10 @@ namespace DailyWarehouseHandling.Presentation.Controllers
             details.MonthlyWarehouseHandlingId = monthlyWarehouseHandlingProceId;
             details.IsHide = false;
             details.ProductId = ProductId;
+            details.FirstExtraProperty = PersonalityFoods;
+            AmountAllConsumtions -= float.Parse(PersonalityFoods);
             details.Result = (AmountAllConsumtions + AnonymousSaleD) - (AmountInputD + FirstPeriodD) + (EndPeriodD);
+            //details.Result = details.Result - Convert.ToDouble(PersonalityFoods);
             details.Result = (double)Math.Round(Convert.ToDouble(details.Result), 2);
             details.Entrance = (double)Math.Round(Convert.ToDouble(AmountInputD), 2);
 

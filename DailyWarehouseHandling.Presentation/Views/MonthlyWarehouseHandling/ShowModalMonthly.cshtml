@@ -1,7 +1,9 @@
 ﻿@model List<DailyWarehouseHandling.Domain.ViewModels.ShowSalesFoodsForModalInMonthlyWarehouseHandlingViewModel>
 @using DailyWarehouseHandling.Domain.Models
+@using DailyWarehouseHandling.Domain.ViewModels
 @{
     var product = (TempData["product"] is null) ? new Product (): TempData["product"] as Product;
+    var personality = (TempData["PersonalityFactors"] is null) ? new List<PersonalityfoodsViewModel>() : TempData["PersonalityFactors"] as List<PersonalityfoodsViewModel>;
 }
 <div class="d-flex flex-column flex-column-fluid">
 
@@ -47,14 +49,40 @@
                             <span class="text-danger"></span>
                         </div>
 
-
-                        @if (Model is not null && Model.Any())
+                      @if (product.IsForFood==false)
                         {
-                            @foreach (var item in Model)
-                            {
-                                <p>@item.Foodname : @item.AmountSale</p>
-                            }
+                            <div class="form-group col-6" style="margin:15px 0">
+                                <label class="control-label" for="PersonalityFoods">تعداد غذای پرسنل :</label>
+                                <input class="form-control" name="PersonalityFoods" value="0" />
+                                <span class="text-danger"></span>
+                            </div>
                         }
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-6">
+                                    @if (Model is not null && Model.Any())
+                                    {
+                                        @foreach (var item in Model)
+                                        {
+                                            <p>@item.Foodname : @item.AmountSale</p>
+                                        }
+                                    }
+                                </div>
+                                <div class="col-6">
+                                    @if (personality is not null && personality.Any())
+                                    {
+                                        <p>غذا های پرسنلی : </p>
+                                        @foreach (var item in personality)
+                                        {
+                                            <p>@item.Foodname : @item.Count</p>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                      
+
+                      
 
                         <div class="form-group col-lg-6 col-12 mt-5">
                             <input type="submit" value="ثبت اطلاعات" class="btn btn-primary" />
