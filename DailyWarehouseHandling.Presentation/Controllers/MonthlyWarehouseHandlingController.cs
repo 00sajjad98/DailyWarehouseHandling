@@ -157,7 +157,7 @@ namespace DailyWarehouseHandling.Presentation.Controllers
             }
 
             TempData["monthlyId"] = monthlyWarehouseHandlingProceId;
-            var alls = await _monthlyDetail.GetAllEntitiesByConditionAsync(e => e.MonthlyWarehouseHandlingId == monthlyWarehouseHandlingProceId);
+            var alls =  _monthlyDetail.GetAllEntitiesByConditionAsync(e => e.MonthlyWarehouseHandlingId == monthlyWarehouseHandlingProceId).Result.Distinct().ToList();
             TempData["monthlyDetail"] = alls;
             List<Product> products = await _productGenericRepository.GetAllEntitiesByConditionAsync(e => e.IsHide == false);
             return View(products);
@@ -259,7 +259,7 @@ namespace DailyWarehouseHandling.Presentation.Controllers
 
             foreach (var item in cards)
             {
-                consumtion = AllConsumtions.Single(e => e.Food.SepidzId == item.Code);
+                consumtion = AllConsumtions.First(e => e.Food.SepidzId == item.Code);
                 consumtions.Add(new Consumtion
                 {
                     Amount = consumtion.Amount * item.Ted,
@@ -392,7 +392,7 @@ namespace DailyWarehouseHandling.Presentation.Controllers
 
             foreach (var item in cards)
             {
-                consumtion = AllConsumtions.Single(e => e.Food.SepidzId == item.Code);
+                consumtion = AllConsumtions.First(e => e.Food.SepidzId == item.Code);
                 consumtions.Add(new Consumtion
                 {
                     Amount = consumtion.Amount * item.Ted,
@@ -467,12 +467,17 @@ namespace DailyWarehouseHandling.Presentation.Controllers
                 productAmountDiffrent.Add(new SendDataToBotViewModel
                 {
                     ProductName = product.ProductName,
-                    AmountDiffrent = (float)item.Result
+                    AmountDiffrent = (float)item.Result,
+                    AvalDore = item.FirstOfTheMonth.ToString(),
+                    PayanDore = item.EndOfTheMonth.ToString(),
+                    Voroodi = item.Entrance.ToString(),
+
                 });
             }
-            string caption = $"❗❗ نتیجه انبار گردانی ماهانه ❗❗" + $"\r\n \r\n از تاریخ : {monthlyProce.StartDate} \r\n " + $" تا تاریخ : {monthlyProce.EndDate} \r\n ";
             foreach (var item in productAmountDiffrent)
             {
+                string caption = $"❗❗ نتیجه انبار گردانی ماهانه ❗❗" + $"\r\n \r\n از تاریخ : {monthlyProce.StartDate} \r\n " + $" تا تاریخ : {monthlyProce.EndDate} \r\n ";
+
                 string status = "";
 
                 if (item.AmountDiffrent == 0)
@@ -488,14 +493,20 @@ namespace DailyWarehouseHandling.Presentation.Controllers
                     status = item.AmountDiffrent.ToString().Replace("/", ".").Replace("-", "") + " - ";
                 }
 
-                caption += $"\r\n {item.ProductName} : {status} \r\n";
+                caption += $"\r\n {item.ProductName} : {status} \r\n اول دوره : {item.AvalDore} \r\n پایان دوره : {item.PayanDore} \r\n ورودی : {item.Voroodi} \r\n -------------------- \r\n";
+                var botClient = new TelegramBotClient("6909860631:AAGx19ILL3ucpdFRmSy-haJgIzI4hrACJiM");
+                Message message = await botClient.SendPhotoAsync(
+                    chatId: "-1002020454591",
+                    photo: "https://i.pinimg.com/564x/36/e5/23/36e5238c45ac6679d9706f41a3eb105a.jpg",
+                    caption: caption);
+
             }
 
-            var botClient = new TelegramBotClient("6909860631:AAGx19ILL3ucpdFRmSy-haJgIzI4hrACJiM");
-            Message message = await botClient.SendPhotoAsync(
-                chatId: "-1002020454591",
-                photo: "https://i.pinimg.com/564x/36/e5/23/36e5238c45ac6679d9706f41a3eb105a.jpg",
-                caption: caption);
+            //var botClient = new TelegramBotClient("6909860631:AAGx19ILL3ucpdFRmSy-haJgIzI4hrACJiM");
+            //Message message = await botClient.SendPhotoAsync(
+            //    chatId: "-1002020454591",
+            //    photo: "https://i.pinimg.com/564x/36/e5/23/36e5238c45ac6679d9706f41a3eb105a.jpg",
+            //    caption: caption);
 
             monthlyProce.IsFinally = true;
             _monthlyProce.UpdateEntity(monthlyProce);

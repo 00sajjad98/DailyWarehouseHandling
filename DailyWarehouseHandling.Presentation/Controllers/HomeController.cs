@@ -52,7 +52,7 @@ namespace DailyWarehouseHandling.Presentation.Controllers
             {
                 if (DateTime.Now.TimeOfDay > Convert.ToDateTime("16:00").TimeOfDay)
                 {
-                    TempData["DailyWarehouseHandling"] = _dailyWarehouseHandlingProceGenericRepository.GetAllEntitiesByConditionAsync(e => e.IsHide == false && e.DateCreated.Date == DateTime.Now.Date).Result.Distinct();
+                    TempData["DailyWarehouseHandling"] = _dailyWarehouseHandlingProceGenericRepository.GetAllEntitiesByConditionAsync(e => e.IsHide == false && e.DateCreated.Date == DateTime.Now.Date).Result.Distinct().ToList();
                     return View(await _productGenericRepository.GetAllEntitiesByConditionAsync(e => e.IsForFood == true && e.IsHide == false && e.IsActive == true));
                 }
                 else
@@ -62,7 +62,7 @@ namespace DailyWarehouseHandling.Presentation.Controllers
             }
             else
             {
-                TempData["DailyWarehouseHandling"] =  _dailyWarehouseHandlingProceGenericRepository.GetAllEntitiesByConditionAsync(e => e.IsHide == false && e.DateCreated.Date == DateTime.Now.Date).Result.Distinct();
+                TempData["DailyWarehouseHandling"] =  _dailyWarehouseHandlingProceGenericRepository.GetAllEntitiesByConditionAsync(e => e.IsHide == false && e.DateCreated.Date == DateTime.Now.Date).Result.Distinct().ToList();
                 return View(await _productGenericRepository.GetAllEntitiesByConditionAsync(e => e.IsForFood == true && e.IsHide == false && e.IsActive == true));
             }
 
@@ -160,7 +160,7 @@ namespace DailyWarehouseHandling.Presentation.Controllers
 
             foreach (var item in cards)
             {
-                consumtion = AllConsumtions.Single(e => e.Food.SepidzId == item.Code);
+                consumtion = AllConsumtions.First(e => e.Food.SepidzId == item.Code);
                 consumtions.Add(new Consumtion
                 {
                     Amount = consumtion.Amount * item.Ted,
@@ -274,7 +274,7 @@ namespace DailyWarehouseHandling.Presentation.Controllers
 
             foreach (var item in cards)
             {
-                consumtion = AllConsumtions.Single(e => e.Food.SepidzId == item.Code);
+                consumtion = AllConsumtions.First(e => e.Food.SepidzId == item.Code);
                 consumtions.Add(new Consumtion
                 {
                     Amount = consumtion.Amount * item.Ted,
