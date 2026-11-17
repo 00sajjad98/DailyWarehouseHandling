@@ -52,7 +52,7 @@ namespace DailyWarehouseHandling.Presentation.Controllers
             {
                 if (DateTime.Now.TimeOfDay > Convert.ToDateTime("16:00").TimeOfDay)
                 {
-                    TempData["DailyWarehouseHandling"] = _dailyWarehouseHandlingProceGenericRepository.GetAllEntitiesByConditionAsync(e => e.IsHide == false && e.DateCreated.Date == DateTime.Now.Date).Result.Distinct().ToList();
+                    TempData["DailyWarehouseHandling"] = _dailyWarehouseHandlingProceGenericRepository.GetAllEntitiesByConditionAsync(e => e.IsHide == false && e.DateCreated.Date == DateTime.Now.Date).Result.DistinctBy(e=>e.ProductId).ToList();
                     return View(await _productGenericRepository.GetAllEntitiesByConditionAsync(e => e.IsForFood == true && e.IsHide == false && e.IsActive == true));
                 }
                 else
@@ -62,7 +62,7 @@ namespace DailyWarehouseHandling.Presentation.Controllers
             }
             else
             {
-                TempData["DailyWarehouseHandling"] =  _dailyWarehouseHandlingProceGenericRepository.GetAllEntitiesByConditionAsync(e => e.IsHide == false && e.DateCreated.Date == DateTime.Now.Date).Result.Distinct().ToList();
+                TempData["DailyWarehouseHandling"] =  _dailyWarehouseHandlingProceGenericRepository.GetAllEntitiesByConditionAsync(e => e.IsHide == false && e.DateCreated.Date == DateTime.Now.Date).Result.DistinctBy(e => e.ProductId).ToList();
                 return View(await _productGenericRepository.GetAllEntitiesByConditionAsync(e => e.IsForFood == true && e.IsHide == false && e.IsActive == true));
             }
 

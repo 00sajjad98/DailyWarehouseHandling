@@ -207,7 +207,7 @@
                                                                                                         <td class="text-center">
                                                 @if (dailyWahouseHandlingProce.Any(e => e.ProductId == item.Id))
                                                 {
-                                                    var daily = dailyWahouseHandlingProce.SingleOrDefault(e => e.ProductId == item.Id);
+                                                    var daily = dailyWahouseHandlingProce.FirstOrDefault(e => e.ProductId == item.Id);
                                                                                                                            <span class="badge badge-light-warning fw-bold px-4 py-3"> محاسبه شده</span>
                                                   if (daily is not null)
                                                     {
